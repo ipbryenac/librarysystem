@@ -1,6 +1,6 @@
 import './bootstrap';
-import lucide from 'lucide';
-lucide.createIcons();
+import { createIcons, icons } from 'lucide';
+createIcons({ icons });
 
 import Alpine from 'alpinejs';
 
