@@ -12,6 +12,8 @@ RUN apk add --no-cache \
     unzip \
     oniguruma-dev \
     mysql-client \
+    nodejs \
+    npm \
     && docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd
 
 # Install Composer
@@ -22,6 +24,9 @@ WORKDIR /var/www/html
 COPY . .
 
 RUN composer install --optimize-autoloader --no-dev
+
+# Install frontend deps and build Vite assets (creates public/build/manifest.json)
+RUN npm install && npm run build
 
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
