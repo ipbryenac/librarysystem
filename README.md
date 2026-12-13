@@ -78,11 +78,11 @@ Set these secrets in the Render dashboard (they are marked `sync: false` in the 
 | `SEED_STUDENT_1_PASSWORD_HASH` | the local bcrypt hash for Fretchelyn |
 | `SEED_STUDENT_2_PASSWORD_HASH` | the local bcrypt hash for Prince Bryan |
 
-`APP_KEY` and `APP_URL` are generated automatically on boot when left blank.
+Also set a fixed, valid `APP_KEY` (`base64:` with exactly 32 decoded bytes) and `SESSION_DRIVER=cookie`. Cookie sessions are encrypted with `APP_KEY`, so a stable key keeps the admin/student login and CSRF token valid when the free instance sleeps and restarts. If `APP_KEY` is left blank, the entrypoint generates a fresh key on each boot and everyone is logged out after a restart.
 
 At startup the entrypoint creates the SQLite file, runs `migrate --force`, seeds the demo dataset, caches config/routes/views, and starts Nginx + PHP-FPM on Render's `PORT`.
 
-**Important:** Render Free services have an ephemeral filesystem. The SQLite database, sessions, and uploaded registration documents are recreated from the seeder on every restart or redeploy, and anything added afterwards is lost. That is fine for a demo; attach a paid persistent disk (or use an external database and object storage) before treating the deployment as real storage.
+**Important:** Render Free services have an ephemeral filesystem. The SQLite database and uploaded registration documents are recreated from the seeder on every restart or redeploy, and books/loans added afterwards are lost. Cookie sessions survive restarts as long as `APP_KEY` stays fixed. That is fine for a demo; attach a paid persistent disk (or use an external database and object storage) before treating the deployment as real storage.
 
 
 ## Running Tests
