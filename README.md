@@ -32,7 +32,7 @@ An academic **Library Management System** built with **Laravel 12**, **PHP 8.2+*
 
 - **Backend**: PHP 8.2+, Laravel 12, Laravel Breeze, Eloquent ORM
 - **Frontend**: Blade, Tailwind CSS, Alpine.js, Bootstrap 5 (admin theme), ApexCharts, Vite
-- **Database**: MySQL (production / Docker) & SQLite in-memory (automated testing)
+- **Database**: SQLite (default, including automated testing) with optional MySQL for production / Docker
 - **Testing**: Pest PHP (`pestphp/pest` + `pestphp/pest-plugin-laravel`)
 - **Deployment**: Docker (`php:8.3-fpm-alpine` + Nginx + Supervisor)
 
@@ -47,6 +47,14 @@ npm install
 npm run build
 php artisan serve
 ```
+
+`database/schema/sqlite-schema.sql` stores the current SQLite schema so fresh installs and test runs can load it directly. After adding migrations, refresh it with:
+
+```bash
+php artisan schema:dump --database=sqlite
+```
+
+Local snapshots in `database/backups/` are git-ignored because they can contain reader records. Create a SQLite snapshot with `sqlite3 database/database.sqlite .dump > database/backups/oopsystem_backup.sqlite.sql` and restore it with `sqlite3 database/database.sqlite < database/backups/oopsystem_backup.sqlite.sql`.
 
 ### Demo Accounts (Created by `DatabaseSeeder`)
 
