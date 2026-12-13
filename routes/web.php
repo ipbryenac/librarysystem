@@ -1,23 +1,22 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
-use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
-use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\StudentController;
-use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\BookController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\TransactionController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Library3DCatalogController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/test-student', function () {
-    $controller = new \App\Http\Controllers\Student\DashboardController();
-    return $controller->index();
-});
+Route::get('/', [HomeController::class, 'index']);
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Shared read-only 3D catalog (admins and students)
+Route::middleware('auth')->get('/catalog-3d', [Library3DCatalogController::class, 'index'])->name('catalog3d');
 
 // Admin routes
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
@@ -27,18 +26,24 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::resource('user', UserController::class);
     Route::resource('category', CategoryController::class);
     Route::resource('book', BookController::class);
+    // Registration document review (private file, admin only).
+    Route::get('student/{student}/verification', [StudentController::class, 'verification'])->name('student.verification');
+    Route::get('student/{student}/document', [StudentController::class, 'document'])->name('student.document');
+    Route::post('student/{student}/verification', [StudentController::class, 'verify'])->name('student.verify');
     Route::resource('student', StudentController::class);
+    Route::post('transaction/{transaction}/return', [TransactionController::class, 'returnBook'])->name('transaction.return');
     Route::resource('transaction', TransactionController::class);
 });
 
-// Student routes (SEPARATE from admin!)
+// Student routes
 Route::middleware(['auth', 'student'])->prefix('student')->group(function () {
     Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('student.dashboard');
-    // Add other student routes here later
+    Route::post('/borrow', [StudentDashboardController::class, 'borrowBook'])->name('student.borrow');
 });
 
-// Profile routes (all authenticated users)
+// Profile and appearance routes (all authenticated users)
 Route::middleware('auth')->group(function () {
+    Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

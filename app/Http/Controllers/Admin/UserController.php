@@ -3,153 +3,230 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::latest()
+        $role = $request->input('role');
+        $search = trim((string) $request->input('search', ''));
+
+        $users = User::when($role && in_array($role, ['admin', 'student', 'guest'], true), function ($query) use ($role) {
+            $query->where('role', $role);
+        })
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('firstname', 'like', "%{$search}%")
+                        ->orWhere('lastname', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('student_id', 'like', "%{$search}%");
+                });
+            })
+            ->latest('id')
             ->get();
-        return view('admin.user.index', compact('users'));
+
+        return view('admin.user.index', compact('users', 'role', 'search'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(Request $request)
     {
-        return view('admin.user.create');
+        $defaultRole = in_array($request->query('role'), ['admin', 'student'], true)
+            ? $request->query('role')
+            : 'student';
+
+        return view('admin.user.create', compact('defaultRole'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        try {
-            $validated = $request->validate([
-                'student_id' => 'nullable|string|max:255|unique:users,student_id',
-                'firstname' => 'required|string|max:255',
-                'middlename' => 'nullable|string|max:255',
-                'lastname' => 'required|string|max:255',
-                'email' => 'required|email|unique:users,email',
-                'course' => 'nullable|string|max:255',
-                'year_level' => 'nullable|integer|min:1|max:6',
-            ]);
+        $validated = $request->validate([
+            'role' => ['required', Rule::in(['admin', 'student'])],
+            'student_id' => [
+                Rule::requiredIf($request->input('role') === 'student'),
+                'nullable',
+                'string',
+                'max:255',
+                'unique:users,student_id',
+                'unique:students,student_id',
+            ],
+            'firstname' => 'required|string|max:255',
+            'middlename' => 'nullable|string|max:255',
+            'lastname' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email|unique:students,email',
+            'course' => [
+                Rule::requiredIf($request->input('role') === 'student'),
+                'nullable',
+                'string',
+                'max:255',
+            ],
+            'year_level' => [
+                Rule::requiredIf($request->input('role') === 'student'),
+                'nullable',
+                'integer',
+                'min:1',
+                'max:6',
+            ],
+            'password' => 'nullable|string|min:8',
+        ]);
 
-            // --- Determine the Role based on the Email Domain ---
-            $email = $validated['email'];
-            $domain = substr($email, strpos($email, '@') + 1);
+        $email = strtolower($validated['email']);
+        $password = ! empty($validated['password']) ? $validated['password'] : 'password123';
+        $isStudent = $validated['role'] === 'student';
 
-            if ($domain === 'icloud.com' || $domain === 'gmail.com') {
-                $role = 'admin';
-            } elseif ($domain === 'usm.edu.ph') {
-                $role = 'student';
-            } else {
-                $role = 'guest';
-            }
-
-            // --- Create user account with the determined role ---
-            User::create([
-                'student_id' => $validated['student_id'] ?? null,
+        DB::transaction(function () use ($validated, $email, $password, $isStudent) {
+            $user = User::create([
+                'student_id' => $isStudent ? ($validated['student_id'] ?? null) : null,
                 'firstname' => $validated['firstname'],
                 'middlename' => $validated['middlename'] ?? null,
                 'lastname' => $validated['lastname'],
                 'email' => $email,
-                'password' => bcrypt('password123'), // default password
-                'role' => $role, // Use the role determined above
-                'course' => $validated['course'] ?? null,
-                'year_level' => $validated['year_level'] ?? null,
+                'password' => Hash::make($password),
+                'role' => $validated['role'],
+                'course' => $isStudent ? ($validated['course'] ?? null) : null,
+                'year_level' => $isStudent ? ($validated['year_level'] ?? null) : null,
             ]);
 
-            return redirect()->route('user.index')->with('success', 'User Added Successfully. Role assigned: ' . $role);
-        } catch (ValidationException $e) {
-            return back()->withErrors($e->errors())->withInput();
-        } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'An error occurred during creation: ' . $e->getMessage()])->withInput();
-        }
+            if ($isStudent) {
+                Student::create([
+                    'user_id' => $user->id,
+                    'student_id' => $validated['student_id'],
+                    'firstname' => $validated['firstname'],
+                    'middlename' => $validated['middlename'] ?? null,
+                    'lastname' => $validated['lastname'],
+                    'email' => $email,
+                    'course' => $validated['course'],
+                    'year_level' => $validated['year_level'],
+                ]);
+            }
+        });
+
+        return redirect()->route('user.index')->with('success', 'User Added Successfully. Role assigned: '.$validated['role']);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit($id)
     {
         $user = User::findOrFail($id);
+
         return view('admin.user.edit', compact('user'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, $id)
     {
-        try {
-            $user = User::findOrFail($id);
+        $user = User::findOrFail($id);
+        $studentId = $user->student?->id;
 
-            $validated = $request->validate([
-                // Ignore current user's ID/Email when checking for uniqueness
-                'student_id' => 'nullable|string|max:255|unique:users,student_id,' . $id,
-                'firstname' => 'required|string|max:255',
-                'lastname' => 'required|string|max:255',
-                'middlename' => 'nullable|string|max:255',
-                'email' => 'required|email|unique:users,email,' . $id,
-                'course' => 'nullable|string|max:255',
-                'year_level' => 'nullable|integer|min:1|max:6',
-            ]);
+        $validated = $request->validate([
+            'role' => ['required', Rule::in(['admin', 'student'])],
+            'student_id' => [
+                Rule::requiredIf($request->input('role') === 'student'),
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('users', 'student_id')->ignore($id),
+                Rule::unique('students', 'student_id')->ignore($studentId),
+            ],
+            'firstname' => 'required|string|max:255',
+            'lastname' => 'required|string|max:255',
+            'middlename' => 'nullable|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($id),
+                Rule::unique('students', 'email')->ignore($studentId),
+            ],
+            'course' => [
+                Rule::requiredIf($request->input('role') === 'student'),
+                'nullable',
+                'string',
+                'max:255',
+            ],
+            'year_level' => [
+                Rule::requiredIf($request->input('role') === 'student'),
+                'nullable',
+                'integer',
+                'min:1',
+                'max:6',
+            ],
+        ]);
 
-            // --- Re-determine the Role based on the Email Domain ---
-            $email = $validated['email'];
-            $domain = substr($email, strpos($email, '@') + 1);
+        $validated['email'] = strtolower($validated['email']);
 
-            if ($domain === 'icloud.com' || $domain === 'gmail.com') {
-                $role = 'admin';
-            } elseif ($domain === 'usm.edu.ph') {
-                $role = 'student';
-            } else {
-                $role = 'guest';
+        if ($validated['role'] === 'admin') {
+            $validated['student_id'] = null;
+            $validated['course'] = null;
+            $validated['year_level'] = null;
+
+            // Converting a student to an admin removes their student record.
+            // If they have borrowing history, block the conversion instead of
+            // orphaning that history (or silently deleting it).
+            if ($user->student && $user->student->transactions()->exists()) {
+                return redirect()->route('user.index')
+                    ->with('error', 'Cannot convert to administrator: this student has transaction records. Delete those records first.');
+            }
+        }
+
+        DB::transaction(function () use ($user, $validated) {
+            $user->update($validated);
+
+            if ($validated['role'] === 'admin') {
+                $user->student?->delete();
             }
 
-            // Apply all validated data AND the derived role
-            $user->update(array_merge($validated, ['role' => $role]));
+            if ($validated['role'] === 'student') {
+                Student::updateOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'student_id' => $validated['student_id'],
+                        'firstname' => $validated['firstname'],
+                        'middlename' => $validated['middlename'] ?? null,
+                        'lastname' => $validated['lastname'],
+                        'email' => $validated['email'],
+                        'course' => $validated['course'],
+                        'year_level' => $validated['year_level'],
+                    ]
+                );
+            }
+        });
 
-            return redirect()->route('user.index')->with('success', $user->firstname . ' updated successfully. Role: ' . $role);
-        } catch (ValidationException $e) {
-            return back()->withErrors($e->errors())->withInput();
-        } catch (\Exception $e) {
-            return redirect()->route('user.index')->with('error', 'An error occurred while updating the user: ' . $e->getMessage());
-        }
+        return redirect()->route('user.index')->with('success', $user->firstname.' updated successfully. Role: '.$validated['role']);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
+        $user = User::findOrFail($id);
+
+        if ($user->id === Auth::id()) {
+            return redirect()->route('user.index')->with('error', 'Action Blocked: You cannot delete your own account.');
+        }
+
+        if ($user->role === 'admin') {
+            return redirect()->route('user.index')->with('error', 'Action Blocked: Cannot delete an Administrator account.');
+        }
+
+        if ($user->student && $user->student->transactions()->exists()) {
+            return redirect()->route('user.index')->with('error', 'Failed to delete user: Linked student has transaction records.');
+        }
+
+        $student = $user->student;
+
         try {
-            $user = User::findOrFail($id);
+            DB::transaction(function () use ($user) {
+                $user->student?->delete();
+                $user->delete();
+            });
 
-            // 🛑 SECURITY CHECK: Prevent deleting Admin accounts
-            if ($user->role === 'admin') {
-                return redirect()->route('user.index')->with('error', 'Action Blocked: Cannot delete an Administrator account.');
-            }
-
-            // NOTE: If the User is a student, the database must be configured 
-            // (e.g., ON DELETE SET NULL on the students table) to handle dependencies.
-
-            $user->delete();
+            $student?->deleteRegistrationDocument();
 
             return redirect()->route('user.index')->with('success', 'User Deleted Successfully');
         } catch (\Exception $e) {
-            // This catch handles foreign key constraint violations (e.g., linked transactions)
-            return redirect()->route('user.index')->with('error', 'Failed to delete user. Ensure all related dependencies are cleared (e.g., student transactions).');
+            return redirect()->route('user.index')->with('error', 'Failed to delete user: '.$e->getMessage());
         }
     }
 }

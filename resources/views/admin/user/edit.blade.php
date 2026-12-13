@@ -1,97 +1,143 @@
 @extends('admin.layouts.master')
 
 @section('title')
-Library | Edit User 
+Library | Edit User
 @endsection
 
 @section('contents')
-<div class="main-content app-content">
-    <div class="container-fluid">
-        <div class="card custom-card">
-            <div class="card-header">
-                <h4 class="card-title">📝 Edit User Information</h4>
+@php
+    $selectedRole = old('role', $user->role);
+@endphp
+<div class="page-wrap">
+    <div class="page-head">
+        <div>
+            <div class="page-crumb">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ route('user.index') }}">Users</a>
+                <span aria-hidden="true">/</span>
+                <span>Edit</span>
             </div>
-            
-            <div class="card-body">
-                <form method="POST" action="{{ route('user.update', $user->id) }}">
-                    @csrf
-                    @method('PUT')
+            <h1 class="page-title">Edit User Information</h1>
+            <p class="page-sub">{{ $user->firstname }} {{ $user->lastname }} &middot; {{ $user->email }}</p>
+        </div>
+        <a href="{{ route('user.index') }}" class="btn btn-secondary">
+            <x-icon name="arrow-left" class="h-4 w-4" />
+            Back to Users
+        </a>
+    </div>
 
-                    <h5 class="mb-3 text-primary">System Details</h5>
-                    <div class="row mb-4">
-                        
-                        <div class="col-md-6">
-                            <label for="student_id" class="form-label">Student ID</label>
-                            <input type="text" id="student_id_display" class="form-control" value="{{ old('student_id', $user->student_id) }}" />
-                            <input type="hidden" name="student_id" value="{{ old('student_id', $user->student_id) }}" />
-                            @error('student_id') <span class="text-danger">{{ $message }}</span> @enderror
-                        </div>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Account Record</h2>
+            <span class="badge {{ $user->role === 'admin' ? 'badge-brass' : 'badge-info' }}">{{ ucfirst($user->role) }}</span>
+        </div>
 
-                        <div class="col-md-6">
-                            <label for="role_display" class="form-label">Assigned Role</label>
-                            <input type="text" id="role_display" class="form-control" value="{{ strtoupper(old('role', $user->role)) }}" disabled />
-                            <p class="text-muted mt-1 small">Role is determined by the email domain.</p>
-                        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ route('user.update', $user->id) }}">
+                @csrf
+                @method('PUT')
+
+                <p class="section-label">Account Details</p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="role" class="label">Assigned Role</label>
+                        <select name="role" id="role" class="select" required>
+                            <option value="student" {{ $selectedRole === 'student' ? 'selected' : '' }}>Student</option>
+                            <option value="admin" {{ $selectedRole === 'admin' ? 'selected' : '' }}>Administrator</option>
+                        </select>
+                        @error('role') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
 
-                    <hr>
+                    <div>
+                        <label for="email" class="label">Email</label>
+                        <input id="email" class="input" type="email" name="email" value="{{ old('email', $user->email) }}" required />
+                        @error('email') <span class="error-text">{{ $message }}</span> @enderror
+                    </div>
+                </div>
 
-                    <h5 class="mb-3 text-primary">Personal Details</h5>
-                    <div class="row mb-4">
-                        
-                        <div class="col-md-4">
-                            <x-input-label for="firstname" :value="__('First Name')" />
-                            <x-text-input id="firstname" class="block mt-1 w-full" type="text" name="firstname" :value="old('firstname', $user->firstname)" required autofocus autocomplete="firstname" />
-                            <x-input-error :messages="$errors->get('firstname')" class="mt-2" />
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <x-input-label for="middlename" :value="__('Middle Name')" />
-                            <x-text-input id="middlename" class="block mt-1 w-full" type="text" name="middlename" :value="old('middlename', $user->middlename)" nullable autofocus autocomplete="middlename" />
-                            <x-input-error :messages="$errors->get('middlename')" class="mt-2" />
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <x-input-label for="lastname" :value="__('Last Name')" />
-                            <x-text-input id="lastname" class="block mt-1 w-full" type="text" name="lastname" :value="old('lastname', $user->lastname)" required autofocus autocomplete="lastname" />
-                            <x-input-error :messages="$errors->get('lastname')" class="mt-2" />
-                        </div>
+                <div class="divider"></div>
+
+                <p class="section-label">Personal Details</p>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div>
+                        <label for="firstname" class="label">First Name</label>
+                        <input id="firstname" class="input" type="text" name="firstname" value="{{ old('firstname', $user->firstname) }}" required />
+                        @error('firstname') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
 
-                    <hr>
-
-                    <h5 class="mb-3 text-primary">Academic & Contact</h5>
-                    <div class="row mb-4">
-                        
-                        <div class="col-md-4">
-                            <x-input-label for="course" :value="__('Course')" />
-                            <x-text-input id="course" class="block mt-1 w-full" type="text" name="course" :value="old('course', $user->course)" required autofocus autocomplete="course" />
-                            <x-input-error :messages="$errors->get('course')" class="mt-2" />
-                        </div>
-                        
-                        <div class="col-md-4">
-                            <x-input-label for="year_level" :value="__('Year Level')" />
-                            <x-text-input id="year_level" class="block mt-1 w-full" type="number" name="year_level" :value="old('year_level', $user->year_level)" required autofocus autocomplete="year_level" />
-                            <x-input-error :messages="$errors->get('year_level')" class="mt-2" />
-                        </div>
-
-                        <div class="col-md-4">
-                            <x-input-label for="email" :value="__('Email')" />
-                            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $user->email)" required autocomplete="username" />
-                            <p class="text-muted mt-1 small">Changing the email will change the user role upon save.</p>
-                            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-                        </div>
+                    <div>
+                        <label for="middlename" class="label">Middle Name <span class="font-normal text-walnut-400">(optional)</span></label>
+                        <input id="middlename" class="input" type="text" name="middlename" value="{{ old('middlename', $user->middlename) }}" />
+                        @error('middlename') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
 
-                    <div class="mt-4 d-flex justify-content-between">
-                        <a href="{{ route('user.index') }}" class="btn btn-secondary">
-                            Back to Users
-                        </a>
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <div>
+                        <label for="lastname" class="label">Last Name</label>
+                        <input id="lastname" class="input" type="text" name="lastname" value="{{ old('lastname', $user->lastname) }}" required />
+                        @error('lastname') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
-                </form>
-            </div>
+                </div>
+
+                <div id="student-fields-section">
+                    <div class="divider"></div>
+
+                    <p class="section-label">Student Academic Details</p>
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div>
+                            <label for="student_id" class="label">Student ID</label>
+                            <input type="text" id="student_id" name="student_id" class="input student-required-input" value="{{ old('student_id', $user->student_id) }}" />
+                            @error('student_id') <span class="error-text">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label for="course" class="label">Course</label>
+                            <input id="course" class="input student-required-input" type="text" name="course" value="{{ old('course', $user->course) }}" />
+                            @error('course') <span class="error-text">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label for="year_level" class="label">Year Level</label>
+                            <input id="year_level" class="input student-required-input" type="number" min="1" max="6" name="year_level" value="{{ old('year_level', $user->year_level) }}" />
+                            @error('year_level') <span class="error-text">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+                    <a href="{{ route('user.index') }}" class="btn btn-secondary">
+                        <x-icon name="arrow-left" class="h-4 w-4" />
+                        Back to Users
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <x-icon name="check" class="h-4 w-4" />
+                        Save Changes
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const roleSelect = document.getElementById('role');
+    const studentSection = document.getElementById('student-fields-section');
+    const studentInputs = document.querySelectorAll('.student-required-input');
+
+    function syncRoleFields() {
+        const isStudent = roleSelect.value === 'student';
+        studentSection.style.display = isStudent ? '' : 'none';
+        studentInputs.forEach(input => {
+            input.disabled = !isStudent;
+            input.required = isStudent;
+        });
+    }
+
+    roleSelect.addEventListener('change', syncRoleFields);
+    syncRoleFields();
+});
+</script>
+@endpush

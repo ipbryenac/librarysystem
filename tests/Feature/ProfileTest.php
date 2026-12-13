@@ -18,7 +18,9 @@ test('profile information can be updated', function () {
     $response = $this
         ->actingAs($user)
         ->patch('/profile', [
-            'name' => 'Test User',
+            'firstname' => 'Test',
+            'middlename' => 'Middle',
+            'lastname' => 'User',
             'email' => 'test@example.com',
         ]);
 
@@ -39,7 +41,8 @@ test('email verification status is unchanged when the email address is unchanged
     $response = $this
         ->actingAs($user)
         ->patch('/profile', [
-            'name' => 'Test User',
+            'firstname' => 'Test',
+            'lastname' => 'User',
             'email' => $user->email,
         ]);
 
@@ -65,6 +68,24 @@ test('user can delete their account', function () {
 
     $this->assertGuest();
     $this->assertNull($user->fresh());
+});
+
+test('administrator accounts cannot be deleted through the profile', function () {
+    $admin = User::factory()->admin()->create();
+
+    $response = $this
+        ->actingAs($admin)
+        ->from('/profile')
+        ->delete('/profile', [
+            'password' => 'password',
+        ]);
+
+    $response
+        ->assertRedirect('/profile')
+        ->assertSessionHasErrorsIn('userDeletion', 'password');
+
+    $this->assertNotNull($admin->fresh());
+    $this->assertAuthenticatedAs($admin);
 });
 
 test('correct password must be provided to delete account', function () {

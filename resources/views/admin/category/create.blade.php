@@ -5,31 +5,49 @@ Library | Create Category
 @endsection
 
 @section('contents')
-<div class="main-content app-content">
-    <div class="container-fluid">
-        <div class="card custom-card">
-            <div class="card-header">
-                <h4 class="card-title">🏷️ Create New Category</h4>
+<div class="page-wrap">
+    <div class="page-head">
+        <div>
+            <div class="page-crumb">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ route('category.index') }}">Categories</a>
+                <span aria-hidden="true">/</span>
+                <span>Create</span>
             </div>
-            
-            <div class="card-body">
-                <form method="POST" action="{{ route('category.store')}}">
-                    @csrf
-                    
-                    <div class="row gy-4">
-                        <div class="col-md-6">
-                            <label for="name" class="form-label">Category Name</label>
-                            <input type="text" class="form-control" name="name" id="name" value="{{ old('name') }}" required>
-                            @error('name') <span class="text-danger mt-1 d-block">{{ $message }}</span> @enderror
-                        </div>
-                    </div>
+            <h1 class="page-title">Create New Category</h1>
+            <p class="page-sub">Name a new section of the library.</p>
+        </div>
+    </div>
 
-                    <div class="mt-4 d-flex justify-content-start">
-                        <button type="submit" class="btn btn-primary">Save Category</button>
-                        <a href="{{ route('category.index') }}" class="btn btn-secondary ms-2">Back to List</a>
-                    </div>
-                </form>
-            </div>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Category Record</h2>
+        </div>
+
+        <div class="card-body">
+            <form method="POST" action="{{ route('category.store') }}">
+                @csrf
+                @if(request('return_to'))
+                    <input type="hidden" name="return_to" value="{{ request('return_to') }}">
+                @endif
+
+                <div class="max-w-md">
+                    <label for="name" class="label">Category Name</label>
+                    <input type="text" class="input" name="name" id="name" value="{{ old('name') }}" required>
+                    @error('name') <span class="error-text">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="mt-8 flex flex-wrap items-center gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <x-icon name="check" class="h-4 w-4" />
+                        Save Category
+                    </button>
+                    <a href="{{ request('return_to') === 'catalog3d' ? route('catalog3d') : route('category.index') }}" class="btn btn-secondary">
+                        {{ request('return_to') === 'catalog3d' ? 'Back to 3D Catalog' : 'Back to List' }}
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
 </div>

@@ -4,7 +4,16 @@ import laravel from 'laravel-vite-plugin';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.js',
+                // Independent 3D scene entries: each is only loaded via @vite()
+                // on the pages that use it, so the three.js chunk stays out of
+                // every other page's bundle.
+                'resources/js/3d/hero.js',
+                'resources/js/3d/catalog.js',
+                'resources/js/3d/auth-bg.js',
+            ],
             refresh: true,
         }),
     ],

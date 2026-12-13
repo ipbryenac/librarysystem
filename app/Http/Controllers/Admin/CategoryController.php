@@ -31,6 +31,11 @@ class CategoryController extends Controller
             ]);
 
             Category::create($validated);
+
+            if ($request->input('return_to') === 'catalog3d') {
+                return redirect()->route('catalog3d')->with('success', 'Category Added Successfully');
+            }
+
             return redirect()->route('category.index')->with('success', 'Category Added Successfully');
         } catch (ValidationException $e) {
             return back()->withErrors($e->errors())->withInput();

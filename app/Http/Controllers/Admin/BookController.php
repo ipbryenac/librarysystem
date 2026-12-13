@@ -10,101 +10,124 @@ use Illuminate\Support\Str;
 
 class BookController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Eager load category to avoid N+1 problem
+        $search = trim((string) $request->input('search', ''));
+        $categoryIds = collect((array) $request->input('category_id', []))
+            ->filter(fn ($id) => $id !== null && $id !== '')
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
         $books = Book::with('category')
-            ->where('is_active', 1)
-            ->latest()
+            ->withCount('activeTransactions')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('author', 'like', "%{$search}%")
+                        ->orWhere('isbn', 'like', "%{$search}%");
+                });
+            })
+            ->when($categoryIds !== [], function ($query) use ($categoryIds) {
+                $query->whereIn('category_id', $categoryIds);
+            })
+            ->latest('id')
             ->get();
 
-        return view('admin.book.index', compact('books'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.book.index', compact('books', 'categories', 'search', 'categoryIds'));
     }
 
-    // Show create form
     public function create()
     {
-        $categories = Category::all();
+        $categories = Category::orderBy('name')->get();
+
         return view('admin.book.create', compact('categories'));
     }
 
-    // Store book
     public function store(Request $request)
     {
-        try {
-            $validated = $request->validate([
-                'name' => 'required|string|max:255',
-                'isbn' => 'nullable|string|max:255|unique:books,isbn',
-                'author' => 'required|string|max:255',
-                'category_id' => 'required|exists:categories,id',
-            ]);
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'isbn' => 'nullable|string|max:255|unique:books,isbn',
+            'author' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
+            // Physical copies owned. Blank/absent keeps the 1-copy default.
+            'copies' => 'nullable|integer|min:1|max:999',
+            'is_active' => 'nullable|boolean',
+        ]);
 
-            // --- ISBN Generation and Assignment ---
-            // Only generate if the user did not provide one
-            if (empty($validated['isbn'])) {
-                // Use a unique prefix with random string to be safer than a simple number range
-                $validated['isbn'] = 'ISBN-' . strtoupper(Str::random(12));
-            }
-            $validated['is_active'] = 1; // Always activate new books
-
-            Book::create($validated);
-
-            return redirect()->route('book.index')->with('success', 'Book Added Successfully');
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Failed to add book: ' . $e->getMessage())->withInput();
+        if (empty($validated['isbn'])) {
+            $validated['isbn'] = 'ISBN-' . strtoupper(Str::random(12));
         }
+
+        $validated['copies'] = $validated['copies'] ?? 1;
+        $validated['is_active'] = $request->has('is_active') ? (int) $request->boolean('is_active') : 1;
+
+        Book::create($validated);
+
+        return $this->redirectAfterSave($request, 'Book Added Successfully');
     }
 
-    // Edit entry
     public function edit($id)
     {
         $book = Book::findOrFail($id);
-        $categories = Category::all();
+        $categories = Category::orderBy('name')->get();
+
         return view('admin.book.edit', compact('book', 'categories'));
     }
 
-    // Update book
     public function update(Request $request, $id)
     {
         $book = Book::findOrFail($id);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            // Ignore current book's ID when checking for uniqueness
             'isbn' => 'nullable|string|max:255|unique:books,isbn,' . $id,
             'is_active' => 'required|boolean',
             'author' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
+            'copies' => 'nullable|integer|min:1|max:999',
         ]);
 
-        // Remove ISBN if it's empty string submitted by the form
         if (empty($validated['isbn'])) {
             unset($validated['isbn']);
         }
 
+        if (! isset($validated['copies'])) {
+            unset($validated['copies']);
+        }
+
         $book->update($validated);
-        return redirect()->route('book.index')->with('success', 'Book Updated Successfully');
+
+        return $this->redirectAfterSave($request, 'Book Updated Successfully');
     }
 
-    // Delete entry
+    /**
+     * Book forms opened from the 3D catalog pass return_to=catalog3d so a new
+     * shelf item appears on the shelf row straight after saving.
+     */
+    private function redirectAfterSave(Request $request, string $message)
+    {
+        if ($request->input('return_to') === 'catalog3d') {
+            return redirect()->route('catalog3d')->with('success', $message);
+        }
+
+        return redirect()->route('book.index')->with('success', $message);
+    }
+
     public function destroy(string $id)
     {
-        try {
-            $book = Book::findOrFail($id);
+        $book = Book::findOrFail($id);
 
-            // ... (Active Borrows Check remains the same) ...
-
-            if ($book->transactions()->whereNull('return_date')->exists()) {
-                return back()->with('error', 'Cannot archive book: One or more copies are currently borrowed.');
-            }
-
-            // 2. Soft Delete: This sets 'deleted_at'.
-            $book->delete();
-
-            return redirect()->route('book.index')->with('success', 'Book archived successfully. History preserved.');
-        } catch (\Exception $e) {
-            // 🛑 CRITICAL CHANGE HERE: Instead of hiding the error, show the specific message.
-            return redirect()->route('book.index')->with('error', 'ARCHIVE FAILED: ' . $e->getMessage());
+        if ($book->activeTransactions()->exists()) {
+            return back()->with('error', 'Cannot archive book: One or more copies are currently borrowed.');
         }
+
+        $book->delete();
+
+        return redirect()->route('book.index')->with('success', 'Book archived successfully. History preserved.');
     }
 }

@@ -57,6 +57,20 @@ class User extends Authenticatable
         return $this->hasOne(Student::class);
     }
 
+    public function getNameAttribute(): string
+    {
+        $name = trim(collect([$this->firstname, $this->lastname])->filter()->implode(' '));
+
+        return $name !== '' ? $name : (string) $this->email;
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        $name = trim(collect([$this->firstname, $this->middlename, $this->lastname])->filter()->implode(' '));
+
+        return $name !== '' ? $name : (string) $this->email;
+    }
+
     //user role
     //admin
     public function isAdmin()

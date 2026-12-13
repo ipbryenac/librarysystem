@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
@@ -26,13 +27,37 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $validated = $request->validated();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
+        DB::transaction(function () use ($user, $validated) {
+            $user->fill($validated);
 
-        $request->user()->save();
+            $identityChanged = $user->isDirty(['firstname', 'middlename', 'lastname', 'email']);
+
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+
+            $user->save();
+
+            if ($user->student) {
+                $student = $user->student;
+
+                $student->update([
+                    'firstname' => $user->firstname,
+                    'middlename' => $user->middlename,
+                    'lastname' => $user->lastname,
+                    'email' => $user->email,
+                ]);
+
+                // A verified ID matches a specific name/email; changing those
+                // details reopens verification instead of silently keeping it.
+                if ($identityChanged) {
+                    $student->resetVerificationForIdentityChange();
+                }
+            }
+        });
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
@@ -48,9 +73,32 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // Administrator accounts are protected from deletion (same policy as
+        // admin user management) so the library can't lose its last admin
+        // through the profile page.
+        if ($user->isAdmin()) {
+            return Redirect::route('profile.edit')->withErrors([
+                'password' => 'Administrator accounts cannot be deleted.',
+            ], 'userDeletion');
+        }
+
+        if ($user->student && $user->student->transactions()->exists()) {
+            return Redirect::route('profile.edit')->withErrors([
+                'password' => 'Cannot delete account while library transaction records exist.',
+            ], 'userDeletion');
+        }
+
+        $student = $user->student;
+
         Auth::logout();
 
-        $user->delete();
+        DB::transaction(function () use ($user, $student) {
+            $student?->delete();
+            $user->delete();
+        });
+
+        // Remove the private identity document after the database commit.
+        $student?->deleteRegistrationDocument();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

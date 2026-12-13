@@ -1,59 +1,64 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Keats' Library Collection
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+An academic **Library Management System** built with **Laravel 12**, **PHP 8.2+**, **MySQL / SQLite**, **Tailwind CSS**, and **Bootstrap + ApexCharts** for managing book inventory, categories, student borrowers, and book circulation.
 
-## About Laravel
+## Key Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Role-Based Portals & Security**
+  - Separate **Administrator** (`/admin/dashboard`) and **Student** (`/student/dashboard`) interfaces protected by `auth`, `admin`, and `student` middleware.
+  - Self-registration creates a `student` user along with a linked `Student` library profile inside a database transaction.
+  - Registration requires a school ID photo or PDF: the browser can scan it with the camera or upload a file, the document is stored on the **private** disk, and the account stays `pending` until a librarian approves it. Pending or rejected accounts can browse but cannot borrow.
+  - Registration POSTs are rate limited, documents are MIME/size checked, and private files are streamed only to authenticated administrators (PDFs download instead of rendering inline). Changing verified identity details reopens review, and deleting an account removes its private document.
+  - Explicit role management for admin-created users and protection against deleting administrator accounts.
+- **Admin Dashboard & Analytics**
+  - Live KPI cards for total books, available copies, registered students, active loans, overdue loans, completed returns, and categories.
+  - Interactive **ApexCharts** visualizations for collection breakdown by category and 6-month borrowing vs. return circulation.
+  - Real-time **New Arrivals**, **Overdue Alerts** with one-click return actions, and **Recent Loans** feed.
+- **Inventory, Borrower & Circulation Management**
+  - **Books**: Search and filter by one or several categories (ticks apply immediately), record how many physical **copies** the library owns, auto-generate unique `ISBN-...` identifiers when omitted, and soft-archive books while preserving historical transactions (blocked while any copy is on loan).
+  - **Categories**: Full CRUD with relational integrity checks preventing deletion when books are assigned.
+  - **Students**: Full CRUD syncing profile updates with linked `User` accounts, an ID-document queue with approve/reject review, and deletion blocked if transaction records exist.
+  - **Transactions**: Issue 14-day (or custom due-date) loans with automatic `TXN-...` references, track availability per copy so several readers can hold the same title, filter by `Borrowed` / `Overdue` / `Returned`, and mark returns in one click.
+- **Student Self-Service Portal**
+  - Summary metrics for active loans, overdue items, and returned books.
+  - Personal borrow history table and searchable **Library Catalog**, newest arrivals first, with live "x of y available" badges and instant multi-category filtering.
+  - Borrow directly from a catalog card or the 3D shelves, choosing a **7 / 14 / 21-day** loan or a custom stay in a parchment dialog.
+- **3D Catalog & Appearance**
+  - Shared three.js shelf view (`/catalog-3d`) for admins and students, with search that carries across the card and 3D views, one-finger shelf swiping on phones, and a flip control between both ways of browsing.
+  - Admins can add a book or category straight from the 3D catalog; saving returns to the shelves so the new volume appears immediately.
+  - Per-browser appearance settings (parchment/night theme, paper grain, cursive flourishes, text size, reduced motion) available from both the reader and admin panels.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend**: PHP 8.2+, Laravel 12, Laravel Breeze, Eloquent ORM
+- **Frontend**: Blade, Tailwind CSS, Alpine.js, Bootstrap 5 (admin theme), ApexCharts, Vite
+- **Database**: MySQL (production / Docker) & SQLite in-memory (automated testing)
+- **Testing**: Pest PHP (`pestphp/pest` + `pestphp/pest-plugin-laravel`)
+- **Deployment**: Docker (`php:8.3-fpm-alpine` + Nginx + Supervisor)
 
-## Learning Laravel
+## Local Setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm install
+npm run build
+php artisan serve
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Demo Accounts (Created by `DatabaseSeeder`)
 
-## Laravel Sponsors
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@keatslibrary.test` | `password` |
+| Student | `student@usm.edu.ph` | `password` |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Running Tests
 
-### Premium Partners
+```bash
+php artisan test
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The test suite runs against an in-memory SQLite database configured in `phpunit.xml` and covers authentication, role-based access control, category/book/student/user CRUD, borrow/return lifecycle rules, and dashboard rendering.

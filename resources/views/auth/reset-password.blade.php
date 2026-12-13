@@ -1,4 +1,9 @@
 <x-guest-layout>
+    <div class="mb-5">
+        <h1>{{ __('Reset your password') }}</h1>
+        <p class="sheet-intro mt-1">{{ __('Choose a new password for your account.') }}</p>
+    </div>
+
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 

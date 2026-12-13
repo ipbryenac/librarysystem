@@ -5,32 +5,49 @@ Category | Edit
 @endsection
 
 @section('contents')
-<div class="main-content app-content">
-    <div class="container-fluid">
-        <div class="card custom-card">
-            <div class="card-header">
-                <h4 class="card-title">✏️ Edit Category: {{ $category->name }} (ID: {{ $category->id }})</h4>
+<div class="page-wrap">
+    <div class="page-head">
+        <div>
+            <div class="page-crumb">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ route('category.index') }}">Categories</a>
+                <span aria-hidden="true">/</span>
+                <span>Edit</span>
             </div>
-            
-            <div class="card-body">
-                <form method="POST" action="{{route('category.update', $category->id) }}">
-                    @csrf
-                    @method('PUT')
+            <h1 class="page-title">Edit Category</h1>
+            <p class="page-sub">{{ $category->name }} &middot; ID {{ $category->id }}</p>
+        </div>
+        <a href="{{ route('category.index') }}" class="btn btn-secondary">
+            <x-icon name="arrow-left" class="h-4 w-4" />
+            Back to List
+        </a>
+    </div>
 
-                    <div class="row gy-4">
-                        <div class="col-md-6">
-                            <label for="name" class="form-label">Category Name</label>
-                            <input type="text" class="form-control" name="name" id="name" value="{{ old('name', $category->name) }}" required>
-                            @error('name') <span class="text-danger mt-1 d-block">{{ $message }}</span> @enderror
-                        </div>
-                    </div>
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Category Record</h2>
+        </div>
 
-                    <div class="mt-4 d-flex justify-content-start">
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
-                        <a href="{{ route('category.index') }}" class="btn btn-secondary ms-2">Back to List</a>
-                    </div>
-                </form>
-            </div>
+        <div class="card-body">
+            <form method="POST" action="{{ route('category.update', $category->id) }}">
+                @csrf
+                @method('PUT')
+
+                <div class="max-w-md">
+                    <label for="name" class="label">Category Name</label>
+                    <input type="text" class="input" name="name" id="name" value="{{ old('name', $category->name) }}" required>
+                    @error('name') <span class="error-text">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="mt-8 flex flex-wrap items-center gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <x-icon name="check" class="h-4 w-4" />
+                        Save Changes
+                    </button>
+                    <a href="{{ route('category.index') }}" class="btn btn-secondary">Back to List</a>
+                </div>
+            </form>
         </div>
     </div>
 </div>

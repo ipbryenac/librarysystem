@@ -4,78 +4,114 @@ Book | Index
 @endsection
 
 @section('contents')
-<div class="main-content app-content">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-12">
-                <div class="card custom-card">
-                    <div class="card-header justify-content-between">
-                        <div class="card-title">List of Books</div>
-                        <div class="prism-toggle">
-                            <a class="btn btn-sm btn-primary-light" href="{{ route('book.create') }}">
-                                Add New Book
-                                <i class="ri-code-line ms-2 d-inline-block align-middle"></i>
-                            </a>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table text-nowrap">
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th scope="col">Name</th>
-                                        <th scope="col">Author</th>
-                                        <th scope="col">Category</th>
-                                        <th scope="col">Availability</th>
-                                        <th scope="col">ISBN</th>
-                                        <th scope="col">Date Added</th>
-                                        <th scope="col">Update at</th>
-                                        <th scope="col">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($books as $book)
-                                    <tr>
-                                        <!-- <th scope="row">
-                                            <input class="form-check-input" type="checkbox" id="checkboxNoLabel1" value="" aria-label="...">
-                                        </th> -->
-                                        <td>{{ $book->id }}</td>
-                                        <td>{{ $book->name}}</td>
-                                        <td>{{ $book->author }}</td>
-                                        <td>{{ $book->category->name ?? 'N/A' }}<!--Show Category Name--></td>
-                                        <td>{{ $book->is_active ? 'Available' : 'Not Available' }}</td>
-                                        <td>{{ $book->isbn }}</td>
-                                        <td>{{ $book->date_added }}</td>
-                                        <td>{{ $book->updated_at }}</td>
-                                        <td>
-                                            <div class="hstack gap-2 fs-15p">
-                                                <a href="{{ route('book.edit', $book->id) }}"
-                                                    class="btn btn-icon btn-sm btn-success">
-                                                    <i class="ri-edit-line"></i>    
-                                                </a>
-
-                                                <form action="{{ route('book.destroy', $book->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this book?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    
-                                                    <button type="submit" class="btn btn-icon btn-sm btn-danger fs-14 lh-1">
-                                                    <i class="ri-delete-bin-5-line"></i>
-                                                    </button>
-                                            </form>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+<div class="page-wrap">
+    <div class="page-head">
+        <div>
+            <div class="page-crumb">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span aria-hidden="true">/</span>
+                <span>Books</span>
             </div>
+            <h1 class="page-title">The Shelves</h1>
+            <p class="page-sub">Every volume in the collection — search, filter and tend the catalog.</p>
         </div>
-
-
+        <a class="btn btn-primary" href="{{ route('book.create') }}">
+            <x-icon name="plus" class="h-4 w-4" />
+            Add New Book
+        </a>
     </div>
 
-    @endsection
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">List of Books</h2>
+                <p class="card-subtitle">{{ $books->count() }} {{ Str::plural('volume', $books->count()) }} on display</p>
+            </div>
+
+            <form method="GET" action="{{ route('book.index') }}" class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-walnut-300 dark:text-walnut-500">
+                        <x-icon name="search" class="h-4 w-4" />
+                    </span>
+                    <input type="text" name="search" class="input w-56 pl-9 sm:w-64" placeholder="Search title, author, ISBN…" value="{{ $search ?? '' }}">
+                </div>
+                <x-category-filter :categories="$categories" :selected="$categoryIds" />
+                <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+                @if($search !== '' || !empty($categoryIds))
+                    <a href="{{ route('book.index') }}" class="btn btn-ghost btn-sm">Reset</a>
+                @endif
+            </form>
+        </div>
+
+        <div class="card-body">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Author</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Copies</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">ISBN</th>
+                            <th scope="col">Date Added</th>
+                            <th scope="col">Updated At</th>
+                            <th scope="col" class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($books as $book)
+                            <tr>
+                                <td class="text-walnut-400 dark:text-walnut-300">{{ $book->id }}</td>
+                                <td class="cell-strong">{{ $book->name }}</td>
+                                <td>{{ $book->author }}</td>
+                                <td>{{ $book->category->name ?? 'N/A' }}</td>
+                                <td class="whitespace-nowrap">
+                                    <span class="font-semibold text-ink dark:text-parchment-50">{{ $book->availableCopies() }}</span>
+                                    <span class="text-xs text-walnut-400 dark:text-walnut-300">of {{ $book->copies }}</span>
+                                </td>
+                                <td>
+                                    @if($book->isBorrowed())
+                                        <span class="badge badge-warning">Borrowed</span>
+                                    @elseif($book->is_active)
+                                        <span class="badge badge-success">Available</span>
+                                    @else
+                                        <span class="badge badge-neutral">Not Available</span>
+                                    @endif
+                                </td>
+                                <td><code class="isbn">{{ $book->isbn }}</code></td>
+                                <td class="whitespace-nowrap text-xs text-walnut-400 dark:text-walnut-300">{{ $book->date_added }}</td>
+                                <td class="whitespace-nowrap text-xs text-walnut-400 dark:text-walnut-300">{{ $book->updated_at }}</td>
+                                <td>
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <a href="{{ route('book.edit', $book->id) }}"
+                                            class="btn btn-secondary btn-icon" title="Edit Book" aria-label="Edit {{ $book->name }}">
+                                            <x-icon name="pencil" class="h-4 w-4" />
+                                        </a>
+
+                                        <form action="{{ route('book.destroy', $book->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to archive this book?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-icon" title="Archive Book" aria-label="Archive {{ $book->name }}">
+                                                <x-icon name="trash" class="h-4 w-4" />
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="10" class="py-10 text-center text-walnut-400 dark:text-walnut-300">
+                                    <x-icon name="book" class="mx-auto mb-2 h-8 w-8 opacity-40" />
+                                    No books found.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

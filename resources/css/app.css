@@ -1,3 +1,756 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Base: warm paper, ink text, brass selection                        */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-parchment-50 text-ink antialiased dark:bg-walnut-950 dark:text-parchment-100;
+    }
+
+    ::selection {
+        @apply bg-brass-300/60 text-walnut-900;
+    }
+
+    hr {
+        @apply border-parchment-200 dark:border-walnut-800;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Component layer — the shared "old library" design language          */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+    /* Page scaffolding ------------------------------------------------ */
+    .page-wrap {
+        @apply space-y-6;
+    }
+
+    .page-head {
+        @apply flex flex-wrap items-end justify-between gap-4;
+    }
+
+    .page-crumb {
+        @apply mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-walnut-500 dark:text-walnut-300;
+    }
+
+    .page-crumb a {
+        @apply transition hover:text-brass-600 dark:hover:text-brass-300;
+    }
+
+    .page-title {
+        @apply font-serif text-2xl font-semibold leading-tight text-ink sm:text-[28px] dark:text-parchment-50;
+    }
+
+    .page-title::after {
+        /* Small brass flourish rule under the page title — the vintage
+           equivalent of a modern breadcrumb underline. */
+        content: '';
+        @apply mt-2 block h-px w-14 bg-gradient-to-r from-brass-500/80 to-transparent;
+    }
+
+    .page-sub {
+        @apply mt-1 text-sm text-walnut-600 dark:text-walnut-200;
+    }
+
+    /* Cards ----------------------------------------------------------- */
+    .card {
+        @apply rounded-xl border border-parchment-200 bg-paper shadow-warm dark:border-walnut-800 dark:bg-walnut-900;
+        /* Gentle parchment gradient over the paper tint (day mode only —
+           removed under .dark further below). */
+        background-image: linear-gradient(165deg, #fdf9ee 0%, #faf3e2 55%, #f6ead0 100%);
+    }
+
+    .card-header {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-parchment-200 px-5 py-4 dark:border-walnut-800;
+    }
+
+    .card-title {
+        @apply font-serif text-lg font-semibold text-ink dark:text-parchment-50;
+    }
+
+    .card-subtitle {
+        @apply mt-0.5 text-xs text-walnut-400 dark:text-walnut-300;
+    }
+
+    .card-body {
+        @apply p-5;
+    }
+
+    .card-footer {
+        @apply border-t border-parchment-200 px-5 py-3 dark:border-walnut-800;
+    }
+
+    .section-label {
+        @apply mb-3 flex items-center gap-2 font-serif text-sm font-semibold uppercase tracking-[0.16em] text-brass-500 dark:text-brass-300;
+    }
+
+    .section-label::before {
+        content: '';
+        @apply h-px w-5 bg-brass-500/70;
+    }
+
+    /* Buttons --------------------------------------------------------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/60 focus-visible:ring-offset-1 focus-visible:ring-offset-parchment-50 disabled:pointer-events-none disabled:opacity-50 dark:focus-visible:ring-offset-walnut-950;
+    }
+
+    .btn-primary {
+        @apply bg-walnut-700 text-white shadow-sm hover:bg-walnut-800 active:bg-walnut-900;
+    }
+
+    .btn-secondary {
+        @apply border border-parchment-300 bg-paper text-walnut-700 hover:border-parchment-400 hover:bg-parchment-100 dark:border-walnut-700 dark:bg-walnut-900 dark:text-parchment-200 dark:hover:bg-walnut-800;
+    }
+
+    .btn-ghost {
+        @apply text-walnut-600 hover:bg-parchment-100 hover:text-walnut-800 dark:text-parchment-300 dark:hover:bg-walnut-800 dark:hover:text-parchment-50;
+    }
+
+    .btn-danger {
+        @apply bg-burgundy-600 text-white shadow-sm hover:bg-burgundy-500;
+    }
+
+    .btn-success {
+        @apply bg-moss-600 text-white shadow-sm hover:bg-moss-500;
+    }
+
+    .btn-soft-success {
+        @apply bg-moss-500/10 text-moss-700 hover:bg-moss-500/20 dark:bg-moss-500/15 dark:text-moss-400;
+    }
+
+    .btn-soft-primary {
+        @apply bg-brass-500/10 text-brass-700 hover:bg-brass-500/20 dark:bg-brass-500/15 dark:text-brass-300;
+    }
+
+    .btn-sm {
+        @apply rounded-md px-2.5 py-1.5 text-xs;
+    }
+
+    .btn-icon {
+        @apply h-8 w-8 rounded-md p-0;
+    }
+
+    /* Forms ---------------------------------------------------------- */
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-walnut-700 dark:text-parchment-200;
+    }
+
+    .input,
+    .select,
+    .textarea {
+        @apply block w-full rounded-lg border border-parchment-300 bg-parchment-50 px-3 py-2 text-sm text-ink shadow-sm transition placeholder:text-walnut-400 focus:border-brass-500 focus:outline-none focus:ring-2 focus:ring-brass-500/30 dark:border-walnut-700 dark:bg-walnut-950 dark:text-parchment-100 dark:placeholder:text-walnut-500;
+    }
+
+    .select {
+        @apply pr-8;
+    }
+
+    .error-text {
+        @apply mt-1 block text-xs font-medium text-burgundy-600 dark:text-burgundy-400;
+    }
+
+    .field-hint {
+        @apply mt-1 block text-xs text-walnut-400 dark:text-walnut-300;
+    }
+
+    /* Badges ---------------------------------------------------------- */
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide;
+    }
+
+    .badge-brass {
+        @apply bg-brass-500/10 text-brass-700 ring-1 ring-inset ring-brass-500/25 dark:bg-brass-500/15 dark:text-brass-300;
+    }
+
+    .badge-success {
+        @apply bg-moss-500/10 text-moss-700 ring-1 ring-inset ring-moss-500/25 dark:bg-moss-500/15 dark:text-moss-400;
+    }
+
+    .badge-warning {
+        /* Antique brass "checked out" stamp instead of bright amber. */
+        @apply bg-brass-500/10 text-brass-700 ring-1 ring-inset ring-brass-500/30 dark:bg-brass-400/10 dark:text-brass-300;
+    }
+
+    .badge-danger {
+        @apply bg-burgundy-500/10 text-burgundy-600 ring-1 ring-inset ring-burgundy-500/25 dark:bg-burgundy-500/15 dark:text-burgundy-400;
+    }
+
+    .badge-info {
+        @apply bg-clay-500/10 text-clay-700 ring-1 ring-inset ring-clay-500/25 dark:bg-clay-500/15 dark:text-clay-300;
+    }
+
+    .badge-neutral {
+        @apply bg-walnut-500/10 text-walnut-600 ring-1 ring-inset ring-walnut-500/20 dark:bg-walnut-400/10 dark:text-walnut-200;
+    }
+
+    /* Tables ---------------------------------------------------------- */
+    .table-wrap {
+        @apply -mx-5 overflow-x-auto px-5;
+    }
+
+    .data-table {
+        @apply min-w-full border-separate border-spacing-0 text-left text-sm;
+    }
+
+    .data-table thead th {
+        @apply border-b border-parchment-300 bg-parchment-100/70 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-walnut-500 dark:border-walnut-700 dark:bg-walnut-950/60 dark:text-walnut-300;
+    }
+
+    .data-table tbody td {
+        @apply border-b border-parchment-200/80 px-4 py-3 align-middle text-walnut-700 dark:border-walnut-800/80 dark:text-parchment-200;
+    }
+
+    .data-table tbody tr:hover td {
+        @apply bg-parchment-100/50 dark:bg-walnut-800/40;
+    }
+
+    .data-table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .data-table .cell-strong {
+        @apply font-semibold text-ink dark:text-parchment-50;
+    }
+
+    code.isbn {
+        @apply whitespace-nowrap rounded bg-parchment-100 px-1.5 py-0.5 font-mono text-xs text-walnut-700 dark:bg-walnut-950 dark:text-parchment-200;
+    }
+
+    /* Alerts — note slipped onto the desk, not a coloured web toast ----- */
+    .alert {
+        @apply relative flex items-start gap-3 overflow-hidden rounded-md border border-parchment-300 px-4 py-3 pl-5 text-sm shadow-warm;
+        background-color: #fbf4e3;
+        background-image:
+            radial-gradient(ellipse at 12% 0%, rgba(255, 253, 244, 0.9), transparent 60%),
+            linear-gradient(160deg, #fdf9ee 0%, #f7ecd5 100%);
+        color: #4a3826;
+    }
+
+    /* Hand-set brass rule down the left edge, like a bookbinder's line. */
+    .alert::before {
+        content: '';
+        @apply absolute inset-y-0 left-0 w-1;
+        background-color: #b08a4e;
+    }
+
+    .alert-success {
+        color: #4b5f3c;
+    }
+
+    .alert-success::before {
+        background-color: #5d7a52;
+    }
+
+    .alert-error {
+        color: #7d322a;
+    }
+
+    .alert-error::before {
+        background-color: #8a3b32;
+    }
+
+    .alert-warning {
+        color: #7a5316;
+    }
+
+    .alert-warning::before {
+        background-color: #c67d20;
+    }
+
+    .dark .alert {
+        border-color: #54452f;
+        background-color: #2b2117;
+        background-image: linear-gradient(160deg, #32271a 0%, #251d14 100%);
+        color: #e8d8bd;
+    }
+
+    .dark .alert-success {
+        color: #b9c9a4;
+    }
+
+    .dark .alert-error {
+        color: #e0a49c;
+    }
+
+    .dark .alert-warning {
+        color: #e9c47c;
+    }
+
+    .alert-close {
+        @apply ml-auto shrink-0 rounded p-0.5 opacity-70 transition hover:opacity-100 focus:outline-none;
+    }
+
+    /* Sidebar --------------------------------------------------------- */
+    .side-label {
+        @apply px-3 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/40;
+    }
+
+    .side-link {
+        @apply flex items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white;
+    }
+
+    .side-link svg {
+        @apply h-[18px] w-[18px] shrink-0 text-white/50 transition group-hover:text-white;
+    }
+
+    .side-link-active {
+        @apply border-brass-500 bg-white/10 text-white;
+    }
+
+    .side-link-active svg {
+        @apply text-brass-500;
+    }
+
+    .side-sublink {
+        @apply block rounded-md py-1.5 pl-11 pr-3 text-xs font-medium text-white/60 transition hover:bg-white/5 hover:text-white;
+    }
+
+    .side-sublink-active {
+        @apply text-brass-500;
+    }
+
+    /* Misc ------------------------------------------------------------ */
+    .divider {
+        @apply my-6 h-px w-full bg-parchment-200 dark:bg-walnut-800;
+    }
+
+    .meter {
+        @apply h-2 w-full overflow-hidden rounded-full bg-parchment-200 dark:bg-walnut-800;
+    }
+
+    .icon-chip {
+        @apply flex h-11 w-11 items-center justify-center rounded-lg bg-brass-500/10 text-brass-700 ring-1 ring-inset ring-brass-500/20 dark:bg-brass-500/15 dark:text-brass-300;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Small polish bits                                                   */
+/* ------------------------------------------------------------------ */
+
+@layer utilities {
+    .scrollbar-thin {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(160, 125, 92, 0.5) transparent;
+    }
+
+    /* Palette: Calm & Scholarly (Option 1)
+       Background: #F8F6F0 (Warm Alabaster)
+       Primary: #1E3A5F (Deep Navy)
+       Accent: #C67D20 (Muted Amber)
+    */
+    .bg-scholarly {
+        background-color: #F8F2E4;
+        /* Subtle aged-paper mottling over the alabaster page ground, so every
+           app page sits on the same paper as the auth parchment sheets —
+           kept faint so long tables/forms stay easy on the eyes. */
+        background-image:
+            radial-gradient(ellipse 60% 40% at 15% 0%, rgba(198, 160, 90, 0.12), transparent 60%),
+            radial-gradient(ellipse 50% 35% at 90% 100%, rgba(180, 140, 80, 0.10), transparent 55%),
+            linear-gradient(180deg, rgba(250, 243, 226, 0.65), rgba(250, 243, 226, 0) 260px);
+    }
+
+    .dark .bg-scholarly {
+        background-color: #16283F;
+        background-image: none;
+    }
+
+    .dark .card {
+        background-image: none;
+    }
+
+    /* Vintage parchment sheet (auth pages) ------------------------------- */
+    /* A literal sheet of aged paper the form is "written" on: layered      */
+    /* stains, faint ruling, deckled vignette, stacked-page edge shadows.   */
+    /* Ink colors below are forced in both modes so text stays readable     */
+    /* on the always-light paper, even in night mode.                       */
+    .parchment-sheet {
+        background-color: #f1dfba;
+        background-image:
+            radial-gradient(ellipse at 18% 8%, rgba(255, 248, 220, 0.9), transparent 55%),
+            radial-gradient(ellipse at 86% 92%, rgba(190, 150, 90, 0.35), transparent 60%),
+            radial-gradient(ellipse at 72% 18%, rgba(210, 170, 100, 0.18), transparent 50%),
+            repeating-linear-gradient(0deg, transparent 0 27px, rgba(146, 110, 60, 0.07) 27px 28px),
+            linear-gradient(160deg, #f6ead0 0%, #f1dfba 55%, #ecd3a4 100%);
+        border: 1px solid #c9a86a;
+        border-radius: 4px 14px 6px 12px / 12px 5px 14px 6px;
+        box-shadow:
+            inset 0 0 42px rgba(146, 105, 48, 0.28),
+            3px 4px 0 rgba(233, 211, 160, 0.9),
+            6px 8px 0 rgba(233, 211, 160, 0.55),
+            0 28px 50px -18px rgba(20, 12, 4, 0.55);
+        color: #43301b;
+        transform: rotate(-0.4deg);
+    }
+
+    .parchment-sheet h1,
+    .parchment-sheet h2,
+    .dark .parchment-sheet h1,
+    .dark .parchment-sheet h2 {
+        font-family: 'Dancing Script', cursive;
+        font-size: 2.3rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #4a3013;
+    }
+
+    .parchment-sheet h1 + p,
+    .parchment-sheet h2 + p,
+    .dark .parchment-sheet h1 + p,
+    .dark .parchment-sheet h2 + p {
+        color: #71552f;
+        font-size: 1.05rem;
+        line-height: 1.45;
+    }
+
+    .parchment-sheet .sheet-intro,
+    .dark .parchment-sheet .sheet-intro {
+        color: #71552f;
+        font-size: 1.05rem;
+        line-height: 1.5;
+    }
+
+    .parchment-sheet label,
+    .dark .parchment-sheet label {
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.4rem;
+        font-weight: 600;
+        line-height: 1.15;
+        color: #5a3d1e;
+    }
+
+    .parchment-sheet input:not([type="checkbox"]) {
+        background: rgba(255, 252, 240, 0.35);
+        border: 0;
+        border-bottom: 2px solid rgba(122, 90, 43, 0.5);
+        border-radius: 0;
+        box-shadow: none;
+        color: #3f2a12;
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.35rem;
+        line-height: 1.35;
+        padding: 0.3rem 0.15rem 0.35rem;
+    }
+
+    .parchment-sheet input:not([type="checkbox"]):focus {
+        background: rgba(255, 250, 230, 0.6);
+        border-bottom-color: #8a5a1e;
+        box-shadow: none;
+        outline: none;
+    }
+
+    .parchment-sheet input:not([type="checkbox"])::placeholder {
+        color: rgba(122, 90, 43, 0.55);
+    }
+
+    .parchment-sheet input[type="checkbox"] {
+        accent-color: #71392b;
+        height: 1.05rem;
+        width: 1.05rem;
+    }
+
+    .parchment-sheet button[type="submit"] {
+        background-color: #71392b;
+        border-radius: 0.35rem;
+        color: #f8ecd2;
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.45rem;
+        font-weight: 700;
+        letter-spacing: normal;
+        line-height: 1.2;
+        padding: 0.35rem 1.4rem 0.5rem;
+        text-transform: none;
+    }
+
+    .parchment-sheet button[type="submit"]:hover {
+        background-color: #83452f;
+    }
+
+    .parchment-sheet a {
+        font-family: 'Dancing Script', cursive;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Borrow dialog: a loose parchment leaf on the desk                    */
+    /* ------------------------------------------------------------------ */
+    .parchment-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background-color: rgba(25, 19, 13, 0.66);
+        backdrop-filter: blur(3px);
+    }
+
+    .parchment-backdrop[hidden] {
+        display: none;
+    }
+
+    .parchment-dialog {
+        position: relative;
+        width: min(100%, 30rem);
+        max-height: 90vh;
+        overflow-y: auto;
+        color: #43301b;
+        background-color: #f1dfba;
+        background-image:
+            radial-gradient(ellipse at 16% 6%, rgba(255, 249, 224, 0.9), transparent 55%),
+            radial-gradient(ellipse at 88% 94%, rgba(190, 150, 90, 0.3), transparent 60%),
+            repeating-linear-gradient(0deg, transparent 0 27px, rgba(146, 110, 60, 0.06) 27px 28px),
+            linear-gradient(160deg, #f7ecd4 0%, #f1dfba 58%, #e9d0a2 100%);
+        border: 1px solid #c9a86a;
+        border-radius: 4px 14px 6px 12px / 12px 5px 14px 6px;
+        box-shadow:
+            inset 0 0 40px rgba(146, 105, 48, 0.24),
+            0 30px 60px -20px rgba(15, 9, 3, 0.7);
+        padding: 1.9rem 1.75rem 1.6rem;
+        transform: rotate(-0.35deg);
+    }
+
+    .parchment-dialog h2 {
+        font-family: 'Dancing Script', cursive;
+        font-size: 2.15rem;
+        font-weight: 700;
+        line-height: 1.05;
+        color: #4a3013;
+    }
+
+    .dialog-kicker {
+        @apply mb-1 text-[10px] font-semibold uppercase tracking-[0.28em];
+        color: #8a6a3e;
+    }
+
+    .dialog-lede {
+        @apply mt-1 text-base;
+        color: #71552f;
+    }
+
+    .dialog-rule {
+        height: 1px;
+        margin: 0.9rem 0 1.1rem;
+        background: linear-gradient(90deg, rgba(150, 112, 58, 0.55), rgba(150, 112, 58, 0.05));
+    }
+
+    .dialog-close {
+        @apply absolute right-3 top-2 rounded p-1 text-2xl leading-none transition;
+        color: rgba(107, 74, 33, 0.55);
+    }
+
+    .dialog-close:hover {
+        color: #4a3013;
+    }
+
+    /* Loan-length choices: little labels pinned to the sheet. */
+    .loan-option {
+        @apply flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 transition;
+        border: 1px solid rgba(178, 140, 85, 0.55);
+        background: rgba(255, 252, 240, 0.35);
+        color: #5a3d1e;
+    }
+
+    .loan-option:hover {
+        border-color: #a8844f;
+        background: rgba(255, 250, 235, 0.7);
+    }
+
+    .loan-option input[type='radio'] {
+        accent-color: #71392b;
+        height: 1rem;
+        width: 1rem;
+        flex: none;
+    }
+
+    .loan-option:has(input[type='radio']:checked) {
+        border-color: #8a5a1e;
+        background: rgba(198, 125, 32, 0.16);
+        box-shadow: inset 0 0 0 1px rgba(198, 125, 32, 0.3);
+    }
+
+    .loan-option-label {
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.45rem;
+        font-weight: 600;
+        line-height: 1.1;
+    }
+
+    .loan-option-hint {
+        @apply block text-[11px] leading-tight;
+        color: rgba(113, 85, 47, 0.8);
+    }
+
+    .parchment-dialog .input {
+        @apply rounded-none border-0 bg-transparent px-1 py-1 text-base shadow-none;
+        border-bottom: 2px solid rgba(122, 90, 43, 0.5);
+        color: #3f2a12;
+    }
+
+    .parchment-dialog .input:focus {
+        border-bottom-color: #8a5a1e;
+        box-shadow: none;
+        --tw-ring-shadow: 0 0 #0000;
+    }
+
+    .dialog-due {
+        @apply mt-4 text-sm;
+        color: #71552f;
+    }
+
+    .dialog-due strong {
+        color: #4a3013;
+        font-weight: 600;
+    }
+
+    .parchment-dialog .btn-submit {
+        background-color: #71392b;
+        color: #f8ecd2;
+        border-radius: 0.35rem;
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.4rem;
+        font-weight: 700;
+        line-height: 1.2;
+        padding: 0.35rem 1.5rem 0.5rem;
+        transition: background-color 0.15s ease;
+    }
+
+    .parchment-dialog .btn-submit:hover {
+        background-color: #83452f;
+    }
+
+    .parchment-dialog .btn-cancel {
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.3rem;
+        color: #71552f;
+        text-decoration: underline;
+        text-decoration-color: rgba(168, 132, 79, 0.6);
+        text-underline-offset: 4px;
+    }
+
+    .parchment-dialog .btn-cancel:hover {
+        color: #4a3013;
+    }
+
+    /* Admin sidebar: dark leather binding with a brass seam. */
+    .sidebar-leather {
+        background-color: #241d14;
+        background-image:
+            radial-gradient(ellipse 120% 60% at 0% 0%, rgba(198, 125, 32, 0.12), transparent 60%),
+            linear-gradient(180deg, #2c2318 0%, #241d14 55%, #1c1610 100%);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Reader preferences (Settings → Appearance)                          */
+    /* ------------------------------------------------------------------ */
+    html[data-texture='off'] .bg-scholarly,
+    html[data-texture='off'] .card {
+        background-image: none;
+    }
+
+    html[data-script='off'] .font-script,
+    html[data-script='off'] .parchment-sheet h1,
+    html[data-script='off'] .parchment-sheet h2,
+    html[data-script='off'] .parchment-sheet label,
+    html[data-script='off'] .parchment-sheet input:not([type='checkbox']),
+    html[data-script='off'] .parchment-sheet button[type='submit'],
+    html[data-script='off'] .parchment-sheet a,
+    html[data-script='off'] .parchment-dialog h2,
+    html[data-script='off'] .loan-option-label,
+    html[data-script='off'] .parchment-dialog .btn-submit,
+    html[data-script='off'] .parchment-dialog .btn-cancel {
+        font-family: 'Playfair Display', Georgia, serif !important;
+    }
+
+    html[data-text-size='large'] {
+        font-size: 17px;
+    }
+
+    html[data-motion='reduced'] *,
+    html[data-motion='reduced'] *::before,
+    html[data-motion='reduced'] *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .pref-option {
+        @apply flex cursor-pointer items-start gap-3 rounded-lg border border-parchment-300 bg-paper px-4 py-3 transition hover:border-brass-400 dark:border-walnut-700 dark:bg-walnut-900;
+    }
+
+    .pref-option:has(input:checked) {
+        border-color: #b06f1c;
+        background-color: #fbf2df;
+        box-shadow: inset 0 0 0 1px rgba(198, 125, 32, 0.3);
+    }
+
+    .pref-option input {
+        accent-color: #71392b;
+        margin-top: 0.2rem;
+        height: 1rem;
+        width: 1rem;
+        flex: none;
+    }
+
+    .pref-option input[type='radio'] {
+        appearance: none;
+        display: grid;
+        place-content: center;
+        border: 1.5px solid #a8844f;
+        border-radius: 9999px;
+        background: #fffaf0;
+    }
+
+    .pref-option input[type='radio']::before {
+        content: '';
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 9999px;
+        background: #71392b;
+        transform: scale(0);
+        transition: transform 120ms ease-in-out;
+    }
+
+    .pref-option input[type='radio']:checked::before {
+        transform: scale(1);
+    }
+
+    .pref-option input[type='radio']:focus-visible {
+        outline: 2px solid rgba(176, 111, 28, 0.55);
+        outline-offset: 2px;
+    }
+
+    .dark .pref-option input[type='radio'] {
+        border-color: #8a6a3e;
+        background: #241d14;
+    }
+
+    .dark .pref-option input[type='radio']::before {
+        background: #d39b4b;
+    }
+
+    .dark .pref-option:has(input:checked) {
+        background-color: rgba(198, 125, 32, 0.12);
+    }
+
+    .pref-title {
+        @apply block text-sm font-semibold text-ink dark:text-parchment-50;
+    }
+
+    .pref-hint {
+        @apply mt-0.5 block text-xs text-walnut-400 dark:text-walnut-300;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}

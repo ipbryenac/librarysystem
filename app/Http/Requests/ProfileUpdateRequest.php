@@ -15,16 +15,27 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $emailRules = [
+            'required',
+            'string',
+            'lowercase',
+            'email',
+            'max:255',
+            Rule::unique(User::class)->ignore($this->user()->id),
+        ];
+
+        // Students mirror their email on the students table (unique there too),
+        // so validate against it as well to fail with a validation error
+        // instead of a database constraint error.
+        if ($this->user()?->student) {
+            $emailRules[] = Rule::unique('students', 'email')->ignore($this->user()->student->id);
+        }
+
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
-            ],
+            'firstname' => ['required', 'string', 'max:255'],
+            'middlename' => ['nullable', 'string', 'max:255'],
+            'lastname' => ['required', 'string', 'max:255'],
+            'email' => $emailRules,
         ];
     }
 }

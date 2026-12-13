@@ -18,8 +18,19 @@ class Transaction extends Model
         'date_borrowed',
         'by',
         'date_added',
-        'due_date'
+        'due_date',
+        'return_date',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'date_borrowed' => 'datetime',
+            'due_date' => 'date',
+            'return_date' => 'datetime',
+            'date_added' => 'datetime',
+        ];
+    }
 
     //relationship with student
     public function student()
@@ -30,5 +41,24 @@ class Transaction extends Model
     public function book()
     {
         return $this->belongsTo(Book::class);
+    }
+
+    public function isReturned(): bool
+    {
+        return $this->return_date !== null;
+    }
+
+    public function isOverdue(): bool
+    {
+        return ! $this->isReturned() && $this->due_date !== null && $this->due_date->isPast();
+    }
+
+    public function getStatusAttribute(): string
+    {
+        if ($this->isReturned()) {
+            return 'Returned';
+        }
+
+        return $this->isOverdue() ? 'Overdue' : 'Borrowed';
     }
 }

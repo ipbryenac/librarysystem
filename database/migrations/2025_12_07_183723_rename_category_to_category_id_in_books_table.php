@@ -11,10 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('books', function (Blueprint $table) {
-            //
-            $table->renameColumn('category', 'category_id');
-        });
+        if (Schema::hasColumn('books', 'category') && ! Schema::hasColumn('books', 'category_id')) {
+            Schema::table('books', function (Blueprint $table) {
+                $table->renameColumn('category', 'category_id');
+            });
+        }
     }
 
     /**
@@ -22,8 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('books', function (Blueprint $table) {
-            //
-        });
+        if (Schema::hasColumn('books', 'category_id') && ! Schema::hasColumn('books', 'category')) {
+            Schema::table('books', function (Blueprint $table) {
+                $table->renameColumn('category_id', 'category');
+            });
+        }
     }
 };

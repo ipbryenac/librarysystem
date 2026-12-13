@@ -1,98 +1,100 @@
 @extends('admin.layouts.master')
 
 @section('title')
-Library | Add Student 
+Library | Add Student
 @endsection
 
 @section('contents')
-<div class="main-content app-content">
-    <div class="container-fluid">
-        <div class="card custom-card">
-            <div class="card-header">
-                <h4 class="card-title">👨‍🎓 Add New Student Profile</h4>
+<div class="page-wrap">
+    <div class="page-head">
+        <div>
+            <div class="page-crumb">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ route('student.index') }}">Students</a>
+                <span aria-hidden="true">/</span>
+                <span>Add</span>
             </div>
+            <h1 class="page-title">Add New Student Profile</h1>
+            <p class="page-sub">Enrol a new borrower in the library.</p>
+        </div>
+    </div>
 
-            <div class="card-body">
-                <form method="POST" action="{{ route('student.store') }}">
-                    @csrf
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Borrower Record</h2>
+        </div>
 
-                    <h5 class="mb-3 text-primary">Identification & Contact</h5>
-                    <div class="row gy-4 mb-4">
-                        
-                        {{-- Student ID --}}
-                        <div class="col-md-6">
-                            <label for="student_id" class="form-label">Student ID</label>
-                            <input type="text" class="form-control" id="student_id" name="student_id" value="{{ old('student_id') }}" required>
-                            @error('student_id') <span class="text-danger">{{ $message }}</span> @enderror
-                        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ route('student.store') }}">
+                @csrf
 
-                        {{-- Email --}}
-                        <div class="col-md-6">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" class="form-control" id="email" name="email" value="{{ old('email') }}" required>
-                            @error('email') <span class="text-danger">{{ $message }}</span> @enderror
-                        </div>
-                    </div>
-                    
-                    <hr>
-
-                    <h5 class="mb-3 text-primary">Personal Details</h5>
-                    <div class="row gy-4 mb-4">
-                        
-                        {{-- Last Name --}}
-                        <div class="col-md-4">
-                            <label for="lastname" class="form-label">Last Name</label>
-                            <input type="text" class="form-control" id="lastname" name="lastname" value="{{ old('lastname') }}" required>
-                            @error('lastname') <span class="text-danger">{{ $message }}</span> @enderror
-                        </div>
-
-                        {{-- First Name --}}
-                        <div class="col-md-4">
-                            <label for="firstname" class="form-label">First Name</label>
-                            <input type="text" class="form-control" id="firstname" name="firstname" value="{{ old('firstname') }}" required>
-                            @error('firstname') <span class="text-danger">{{ $message }}</span> @enderror
-                        </div>
-
-                        {{-- Middle Name --}}
-                        <div class="col-md-4">
-                            <label for="middlename" class="form-label">Middle Name</label>
-                            <input type="text" class="form-control" id="middlename" name="middlename" value="{{ old('middlename') }}">
-                            @error('middlename') <span class="text-danger">{{ $message }}</span> @enderror
-                        </div>
-                    </div>
-                    
-                    <hr>
-
-                    <h5 class="mb-3 text-primary">Academic Details</h5>
-                    <div class="row gy-4">
-
-                        {{-- Course --}}
-                        <div class="col-md-6">
-                            <label for="course" class="form-label">Course</label>
-                            <input type="text" class="form-control" id="course" name="course" value="{{ old('course') }}" required>
-                            @error('course') <span class="text-danger">{{ $message }}</span> @enderror
-                        </div>
-
-                        {{-- Year Level --}}
-                        <div class="col-md-6">
-                            <label for="year_level" class="form-label">Year Level</label>
-                            <input type="number" class="form-control" id="year_level" name="year_level" value="{{ old('year_level') }}" required>
-                            @error('year_level') <span class="text-danger">{{ $message }}</span> @enderror
-                        </div>
+                <p class="section-label">Identification &amp; Contact</p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="student_id" class="label">Student ID</label>
+                        <input type="text" class="input" id="student_id" name="student_id" value="{{ old('student_id') }}" required>
+                        @error('student_id') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
 
+                    <div>
+                        <label for="email" class="label">Email</label>
+                        <input type="email" class="input" id="email" name="email" value="{{ old('email') }}" required>
+                        @error('email') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
-                        <div class="mt-4 d-flex justify-content-between">
-                        <a href="{{ route('student.index') }}" class="btn btn-secondary">
-                            Back to Students
-                        </a>
+                </div>
 
-                        <button type="submit" class="btn btn-primary">
-                            Save Student Profile
-                        </button>
+                <div class="divider"></div>
+
+                <p class="section-label">Personal Details</p>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div>
+                        <label for="lastname" class="label">Last Name</label>
+                        <input type="text" class="input" id="lastname" name="lastname" value="{{ old('lastname') }}" required>
+                        @error('lastname') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
-                </form>
-            </div>
+
+                    <div>
+                        <label for="firstname" class="label">First Name</label>
+                        <input type="text" class="input" id="firstname" name="firstname" value="{{ old('firstname') }}" required>
+                        @error('firstname') <span class="error-text">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div>
+                        <label for="middlename" class="label">Middle Name</label>
+                        <input type="text" class="input" id="middlename" name="middlename" value="{{ old('middlename') }}">
+                        @error('middlename') <span class="error-text">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <p class="section-label">Academic Details</p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="course" class="label">Course</label>
+                        <input type="text" class="input" id="course" name="course" value="{{ old('course') }}" required>
+                        @error('course') <span class="error-text">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div>
+                        <label for="year_level" class="label">Year Level</label>
+                        <input type="number" min="1" max="6" class="input" id="year_level" name="year_level" value="{{ old('year_level') }}" required>
+                        @error('year_level') <span class="error-text">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+
+                <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+                    <a href="{{ route('student.index') }}" class="btn btn-secondary">
+                        <x-icon name="arrow-left" class="h-4 w-4" />
+                        Back to Students
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <x-icon name="check" class="h-4 w-4" />
+                        Save Student Profile
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

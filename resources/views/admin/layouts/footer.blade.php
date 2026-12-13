@@ -1,12 +1,12 @@
-<footer class="footer mt-auto py-3 bg-white text-center">
-            <div class="container">
-                <span class="text-muted"> Copyright © <span id="year"></span> <a
-                        href="javascript:void(0);" class="text-dark fw-medium">Xintra</a>.
-                    Designed with <span class="bi bi-heart-fill text-danger"></span> by <a href="javascript:void(0);">
-                        <span class="fw-medium text-primary">Spruko</span>
-                    </a> All
-                    rights
-                    reserved
-                </span>
-            </div>
-        </footer>
+<footer class="mt-auto border-t border-parchment-200 py-4 dark:border-walnut-800">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-walnut-600 sm:px-6 lg:px-8 dark:text-walnut-300">
+        <p>
+            &copy; {{ date('Y') }}
+            <a href="{{ route('dashboard') }}" class="font-medium text-walnut-700 hover:text-brass-700 dark:text-parchment-200 dark:hover:text-brass-300">
+                Keats' Library Collection
+            </a>
+            &middot; Library Management System
+        </p>
+        <p class="font-script text-lg leading-none text-walnut-500 dark:text-walnut-300">“A thing of beauty is a joy for ever.”</p>
+    </div>
+</footer>

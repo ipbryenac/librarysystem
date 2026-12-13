@@ -1,6 +1,9 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+    <div class="mb-5">
+        <h1>{{ __('Confirm your password') }}</h1>
+        <p class="sheet-intro mt-1">
+            {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+        </p>
     </div>
 
     <form method="POST" action="{{ route('password.confirm') }}">

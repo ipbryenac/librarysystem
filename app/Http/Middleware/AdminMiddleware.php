@@ -16,7 +16,7 @@ class AdminMiddleware
         }
         
         // Then check if they're an admin
-        if (auth()->user()->role !== 'admin') {
+        if (! auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized action.');
         }
         

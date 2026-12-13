@@ -9,15 +9,39 @@ test('login screen can be rendered', function () {
 });
 
 test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+    $student = User::factory()->student()->create();
 
     $response = $this->post('/login', [
-        'email' => $user->email,
+        'email' => $student->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('student.dashboard', absolute: false));
+});
+
+test('admin users are redirected to admin dashboard upon login', function () {
+    $admin = User::factory()->admin()->create();
+
+    $response = $this->post('/login', [
+        'email' => $admin->email,
         'password' => 'password',
     ]);
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+});
+
+test('users can authenticate with an uppercase email address', function () {
+    $student = User::factory()->student()->create();
+
+    $response = $this->post('/login', [
+        'email' => strtoupper($student->email),
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('student.dashboard', absolute: false));
 });
 
 test('users can not authenticate with invalid password', function () {

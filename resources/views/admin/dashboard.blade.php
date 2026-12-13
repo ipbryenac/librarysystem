@@ -2,425 +2,309 @@
 @section('title')
 Library | Dashboard
 @endsection
+
 @section('contents')
-<div class="main-content app-content">
-    <div class="container-fluid">
+@php
+    $donutPalette = ['#a56f22', '#7f5c3e', '#4b6642', '#9a4038', '#8c6b4a', '#c08a2e', '#6b7a4b', '#7a4a3a'];
+    $categoryTotal = max(1, (int) $categoryBreakdown->sum('books_count'));
+    $circumference = 2 * M_PI * 42;
+    $arcOffset = 0;
 
-        <!-- Start::page-header -->
-        <div class="d-flex align-items-center justify-content-between page-header-breadcrumb flex-wrap gap-2">
-            <div>
-                <nav>
-                    <ol class="breadcrumb mb-1">
-                        <li class="breadcrumb-item">
-                            <a href="javascript:void(0);">
-                                Dashboard
-                            </a>
+    $barMax = max(1, (int) $monthlyBorrowed->max(), (int) $monthlyReturned->max());
+
+    $stats = [
+        ['label' => 'Total Books', 'value' => $totalBooks, 'hint' => number_format($availableBooks) . ' copies available', 'icon' => 'book', 'tone' => 'brass'],
+        ['label' => 'Students', 'value' => $totalStudents, 'hint' => 'Registered borrowers', 'icon' => 'users', 'tone' => 'walnut'],
+        ['label' => 'Active Loans', 'value' => $activeLoans, 'hint' => 'Currently checked out', 'icon' => 'swap', 'tone' => 'clay'],
+        ['label' => 'Overdue', 'value' => $overdueLoans, 'hint' => 'Past due date', 'icon' => 'alert', 'tone' => 'burgundy'],
+        ['label' => 'Returned', 'value' => $returnedLoans, 'hint' => 'Completed loans', 'icon' => 'check', 'tone' => 'moss'],
+        ['label' => 'Categories', 'value' => $totalCategories, 'hint' => 'Catalog sections', 'icon' => 'tag', 'tone' => 'ink'],
+    ];
+
+    $tones = [
+        'brass' => 'bg-brass-500/10 text-brass-700 dark:bg-brass-500/15 dark:text-brass-300',
+        'walnut' => 'bg-walnut-500/10 text-walnut-600 dark:bg-walnut-400/15 dark:text-parchment-200',
+        'clay' => 'bg-clay-500/10 text-clay-600 dark:bg-clay-500/15 dark:text-clay-300',
+        'moss' => 'bg-moss-500/10 text-moss-700 dark:bg-moss-500/15 dark:text-moss-400',
+        'burgundy' => 'bg-burgundy-500/10 text-burgundy-600 dark:bg-burgundy-500/15 dark:text-burgundy-400',
+        'ink' => 'bg-ink/10 text-ink-soft dark:bg-parchment-200/10 dark:text-parchment-200',
+    ];
+@endphp
+
+<div class="page-wrap">
+
+    {{-- Page head ---------------------------------------------------- --}}
+    <div class="page-head">
+        <div>
+            <div class="page-crumb">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span aria-hidden="true">/</span>
+                <span>Library</span>
+            </div>
+            <h1 class="page-title">Library Management</h1>
+            <p class="page-sub">The reading room at a glance — collection, borrowers and circulation.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('book.create') }}" class="btn btn-secondary">
+                <x-icon name="book" class="h-4 w-4" />
+                Add Book
+            </a>
+            <a href="{{ route('transaction.create') }}" class="btn btn-primary">
+                <x-icon name="plus" class="h-4 w-4" />
+                New Loan
+            </a>
+        </div>
+    </div>
+
+    @if($pendingVerifications > 0)
+        <a href="{{ route('student.index') }}" class="alert alert-warning transition hover:brightness-[0.99]">
+            <x-icon name="shield-check" class="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+                <strong>{{ $pendingVerifications }}</strong>
+                {{ Str::plural('registration', $pendingVerifications) }} waiting for student ID review.
+            </span>
+            <span class="ml-auto hidden text-[11px] font-semibold uppercase tracking-wider sm:inline">Review &rarr;</span>
+        </a>
+    @endif
+
+    {{-- Stats + category donut -------------------------------------- --}}
+    <div class="grid gap-6 xl:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-2 xl:col-span-2 xl:grid-cols-3">
+            @foreach ($stats as $stat)
+                <div class="card">
+                    <div class="card-body flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-walnut-400 dark:text-walnut-300">
+                                {{ $stat['label'] }}
+                            </p>
+                            <p class="mt-1 font-serif text-3xl font-semibold text-ink dark:text-parchment-50">
+                                {{ number_format($stat['value']) }}
+                            </p>
+                            <p class="mt-1 truncate text-xs text-walnut-400 dark:text-walnut-300">{{ $stat['hint'] }}</p>
+                        </div>
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $tones[$stat['tone']] }}">
+                            <x-icon :name="$stat['icon']" class="h-5 w-5" />
+                        </span>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Books by Category</h2>
+                    <p class="card-subtitle">How the shelves are arranged</p>
+                </div>
+                <a href="{{ route('category.index') }}" class="btn btn-ghost btn-sm">Manage</a>
+            </div>
+            <div class="card-body">
+                @if ($categoryBreakdown->isEmpty())
+                    <p class="py-10 text-center text-sm text-walnut-400 dark:text-walnut-300">No categories yet.</p>
+                @else
+                    <div class="flex items-center gap-5">
+                        <svg viewBox="0 0 120 120" class="h-36 w-36 shrink-0" role="img" aria-label="Books by category">
+                            <g transform="rotate(-90 60 60)">
+                                <circle cx="60" cy="60" r="42" fill="none" stroke-width="14"
+                                    class="stroke-parchment-200 dark:stroke-walnut-800" />
+                                @foreach ($categoryBreakdown as $i => $category)
+                                    @php
+                                        $arc = ((int) $category->books_count / $categoryTotal) * $circumference;
+                                    @endphp
+                                    <circle cx="60" cy="60" r="42" fill="none" stroke-width="14"
+                                        stroke="{{ $donutPalette[$i % count($donutPalette)] }}"
+                                        stroke-dasharray="{{ max(0, $arc - 1.5) }} {{ $circumference }}"
+                                        stroke-dashoffset="{{ -$arcOffset }}" />
+                                    @php $arcOffset += $arc; @endphp
+                                @endforeach
+                            </g>
+                            <text x="60" y="57" text-anchor="middle"
+                                class="fill-walnut-500 font-sans text-[9px] uppercase tracking-widest dark:fill-walnut-300">Volumes</text>
+                            <text x="60" y="71" text-anchor="middle"
+                                class="fill-ink font-serif text-[17px] font-semibold dark:fill-parchment-50">{{ number_format($categoryBreakdown->sum('books_count')) }}</text>
+                        </svg>
+
+                        <ul class="min-w-0 flex-1 space-y-2">
+                            @foreach ($categoryBreakdown as $i => $category)
+                                <li class="flex items-center gap-2 text-sm">
+                                    <span class="h-2.5 w-2.5 shrink-0 rounded-full"
+                                        style="background-color: {{ $donutPalette[$i % count($donutPalette)] }}"></span>
+                                    <span class="truncate text-walnut-700 dark:text-parchment-200">{{ $category->name }}</span>
+                                    <span class="ml-auto font-medium text-walnut-400 dark:text-walnut-300">{{ $category->books_count }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- New arrivals / circulation / overdue ------------------------ --}}
+    <div class="grid gap-6 xl:grid-cols-3">
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">New Arrivals</h2>
+                <a href="{{ route('book.index') }}" class="btn btn-ghost btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+                <ul class="divide-y divide-parchment-200/80 dark:divide-walnut-800">
+                    @forelse ($newArrivals as $book)
+                        <li class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium text-ink dark:text-parchment-100">{{ $book->name }}</p>
+                                <p class="truncate text-xs text-walnut-400 dark:text-walnut-300">
+                                    by {{ $book->author }} &middot; {{ $book->category->name ?? 'Uncategorized' }}
+                                </p>
+                            </div>
+                            @if ($book->isBorrowed())
+                                <span class="badge badge-warning shrink-0">Borrowed</span>
+                            @elseif ($book->is_active)
+                                <span class="badge badge-success shrink-0">Available</span>
+                            @else
+                                <span class="badge badge-neutral shrink-0">Inactive</span>
+                            @endif
                         </li>
-                        <li class="breadcrumb-item active" aria-current="page">Library</li>
-                    </ol>
-                </nav>
-                <h1 class="page-title fw-medium fs-18 mb-0">Library Management</h1>
-            </div>
-            <div class="btn-list">
-                <button class="btn btn-white btn-wave">
-                    <i class="ri-filter-3-line align-middle me-1 lh-1"></i> Filter
-                </button>
-                <button class="btn btn-primary btn-wave me-0">
-                    <i class="ri-share-forward-line me-1"></i> Share
-                </button>
+                    @empty
+                        <li class="py-6 text-center text-sm text-walnut-400 dark:text-walnut-300">No books added yet.</li>
+                    @endforelse
+                </ul>
             </div>
         </div>
-        <!-- End::page-header -->
 
-        <!-- Start::Row-1 -->
-        <div class="row">
-            <div class="col-xxl-8">
-                <div class="row">
-                    <!-- Total Books -->
-                    <div class="col-xl-4">
-                        <div class="card custom-card">
-                            <div class="card-body flex-fill">
-                                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                                    <div>
-                                        <p class="flex-fill fs-15 fw-medium mb-1 text-primary2">Total Books</p>
-                                        <p class="mb-2 fs-24 fw-medium">12,457</p>
-                                        <div class="flex-between">
-                                            <span class="text-muted fs-12">Available</span>
-                                            <span class="text-success d-inline-block"><i class="bi bi-arrow-up-right me-1 fs-10"></i>2.5%</span>
-                                        </div>
-                                    </div>
-                                    <div class="align-self-center ms-auto">
-                                        <span class="avatar avatar-md bg-transparent text-primary2"><i class="ri-book-line fs-25 lh-1"></i></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Total Borrowers -->
-                    <div class="col-xl-4">
-                        <div class="card custom-card">
-                            <div class="card-body flex-fill">
-                                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                                    <div>
-                                        <p class="flex-fill fs-15 fw-medium mb-1 text-info">Borrowers</p>
-                                        <p class="mb-2 fs-24 fw-medium">4,235</p>
-                                        <div class="flex-between">
-                                            <span class="text-muted fs-12">Active Members</span>
-                                            <span class="text-success d-inline-block"><i class="bi bi-arrow-up-right me-1 fs-10"></i>1.8%</span>
-                                        </div>
-                                    </div>
-                                    <div class="align-self-center ms-auto">
-                                        <span class="avatar avatar-md bg-transparent text-info"><i class="ri-user-line fs-25 lh-1"></i></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Total Loans -->
-                    <div class="col-xl-4">
-                        <div class="card custom-card">
-                            <div class="card-body flex-fill">
-                                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                                    <div>
-                                        <p class="flex-fill fs-15 fw-medium mb-1 text-primary">Loans Today</p>
-                                        <p class="mb-2 fs-24 fw-medium">1,231</p>
-                                        <div class="flex-between">
-                                            <span class="text-muted fs-12">Returned</span>
-                                            <span class="text-danger d-inline-block"><i class="bi bi-arrow-down-right me-1 fs-10"></i>0.9%</span>
-                                        </div>
-                                    </div>
-                                    <div class="align-self-center ms-auto">
-                                        <span class="avatar avatar-md bg-transparent text-primary"><i class="ri-stack-line fs-25 lh-1"></i></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Overdue Books -->
-                    <div class="col-xl-4">
-                        <div class="card custom-card">
-                            <div class="card-body flex-fill">
-                                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                                    <div>
-                                        <p class="flex-fill fs-15 fw-medium mb-1 text-dark">Overdue</p>
-                                        <p class="mb-2 fs-24 fw-medium">124</p>
-                                        <div class="flex-between">
-                                            <span class="text-muted fs-12">Last Week</span>
-                                            <span class="text-danger d-inline-block"><i class="bi bi-arrow-down-right me-1 fs-10"></i>5.6%</span>
-                                        </div>
-                                    </div>
-                                    <div class="align-self-center ms-auto">
-                                        <span class="avatar avatar-md bg-transparent text-dark"><i class="ri-error-warning-line fs-25 lh-1"></i></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Reserved Books -->
-                    <div class="col-xl-4">
-                        <div class="card custom-card">
-                            <div class="card-body flex-fill">
-                                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                                    <div>
-                                        <p class="flex-fill fs-15 fw-medium mb-1 text-danger">Reserved</p>
-                                        <p class="mb-2 fs-24 fw-medium">563</p>
-                                        <div class="flex-between">
-                                            <span class="text-muted fs-12">Pending Pickup</span>
-                                            <span class="text-success d-inline-block"><i class="bi bi-arrow-up-right me-1 fs-10"></i>3.1%</span>
-                                        </div>
-                                    </div>
-                                    <div class="align-self-center ms-auto">
-                                        <span class="avatar avatar-md bg-transparent text-danger"><i class="ri-bookmark-line fs-25 lh-1"></i></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Library Staff -->
-                    <div class="col-xl-4">
-                        <div class="card custom-card">
-                            <div class="card-body flex-fill">
-                                <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                                    <div>
-                                        <p class="flex-fill fs-15 fw-medium mb-1 text-secondary">Staff</p>
-                                        <p class="mb-2 fs-24 fw-medium">23</p>
-                                        <div class="flex-between">
-                                            <span class="text-muted fs-12">Active Today</span>
-                                            <span class="text-success d-inline-block"><i class="bi bi-arrow-up-right me-1 fs-10"></i>0.5%</span>
-                                        </div>
-                                    </div>
-                                    <div class="align-self-center ms-auto">
-                                        <span class="avatar avatar-md bg-transparent text-secondary"><i class="ri-team-line fs-25 lh-1"></i></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Monthly Circulation</h2>
+                    <p class="card-subtitle">Borrowed vs returned &middot; last 6 months</p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] text-walnut-400 dark:text-walnut-300">
+                    <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brass-500"></span>Borrowed</span>
+                    <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-clay-500"></span>Returned</span>
                 </div>
             </div>
-            
-            <!-- Device / Library Analytics -->
-            <div class="col-xxl-4">
-                <div class="card custom-card overflow-hidden">
-                    <div class="card-header justify-content-between">
-                        <div class="card-title"> 
-                            Borrowing Devices
-                        </div>
-                        <a href="javascript:void(0);" class="btn btn-light btn-sm text-muted">
-                            View All
-                        </a>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="row p-3">
-                            <div class="col-xl-5 px-0">
-                                <div id="borrow-on-device"></div>
+            <div class="card-body">
+                <div class="flex h-48 items-end justify-between gap-3">
+                    @forelse ($monthlyLabels as $i => $label)
+                        @php
+                            $borrowed = (int) ($monthlyBorrowed[$i] ?? 0);
+                            $returned = (int) ($monthlyReturned[$i] ?? 0);
+                            $borrowedH = max(4, round($borrowed / $barMax * 100));
+                            $returnedH = max(4, round($returned / $barMax * 100));
+                        @endphp
+                        <div class="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                            <div class="flex h-full w-full items-end justify-center gap-1">
+                                <div class="w-2.5 rounded-t bg-brass-500/85 dark:bg-brass-400/80"
+                                    style="height: {{ $borrowedH }}%"
+                                    title="{{ $label }}: {{ $borrowed }} borrowed"></div>
+                                <div class="w-2.5 rounded-t bg-clay-500/80 dark:bg-clay-400/80"
+                                    style="height: {{ $returnedH }}%"
+                                    title="{{ $label }}: {{ $returned }} returned"></div>
                             </div>
-                            <div class="col-xl-7">
-                                <ul class="list-group list-group-flush border border-top mt-3">
-                                    <li class="list-group-item">
-                                        <div class="d-flex align-items-start justify-content-between">
-                                            <div class="session-type lh-1 mobile">
-                                                <div class="fw-medium mb-1">Desktop</div>
-                                                <span class="fs-12 text-muted">Used By<span class="text-success fs-12 ms-1 fw-medium d-inline-block">1.67%</span></span>
-                                            </div>
-                                            <div class="lh-1 text-end">
-                                                <span class="d-block fs-12 text-muted mb-1">Total Loans</span>
-                                                <span class="d-block fw-semibold mb-0">1,754</span>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li class="list-group-item">
-                                        <div class="d-flex align-items-start justify-content-between">
-                                            <div class="session-type lh-1 tablet">
-                                                <div class="fw-medium mb-1">Tablet</div>
-                                                <span class="fs-12 text-muted">Used By<span class="text-success fs-12 ms-1 fw-medium d-inline-block">0.46%</span></span>
-                                            </div>
-                                            <div class="lh-1 text-end">
-                                                <span class="d-block fs-12 text-muted mb-1">Total Loans</span>
-                                                <span class="d-block fw-semibold mb-0">1,234</span>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li class="list-group-item">
-                                        <div class="d-flex align-items-start justify-content-between">
-                                            <div class="session-type lh-1 desktop">
-                                                <div class="fw-medium mb-1">Mobile</div>
-                                                <span class="fs-12 text-muted">Used By<span class="text-danger fs-12 ms-1 fw-medium d-inline-block">3.43%</span></span>
-                                            </div>
-                                            <div class="lh-1 text-end">
-                                                <span class="d-block fs-12 text-muted mb-1">Total Loans</span>
-                                                <span class="d-block fw-semibold mb-0">878</span>
-                                            </div>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
+                            <span class="text-[10px] uppercase tracking-wider text-walnut-400 dark:text-walnut-300">{{ $label }}</span>
                         </div>
-                    </div>
+                    @empty
+                        <p class="w-full self-center text-center text-sm text-walnut-400 dark:text-walnut-300">No circulation data yet.</p>
+                    @endforelse
                 </div>
             </div>
         </div>
-        <!-- End::Row-1 -->
 
-        <!-- Start::Row-2 -->
-        <div class="row">
-            <!-- Suggestions -> New Arrivals -->
-            <div class="col-xxl-3">
-                <div class="card custom-card">
-                    <div class="card-header justify-content-between">
-                        <div class="card-title">
-                            New Arrivals
-                        </div>
-                        <a href="javascript:void(0);" class="btn btn-light btn-sm text-muted">
-                            View All
-                        </a>
-                    </div>
-                    <div class="card-body">
-                        <ul class="list-unstyled personal-favourite mb-0">
-                            <li>
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-fill">
-                                        <span class="fw-medium d-block mb-0">The Complete Works of William Shakespeare</span>
-                                        <span class="text-muted d-block fs-12">by William Shakespeare</span>
-                                    </div>
-                                    <div>
-                                        <button type="button" class="btn btn-sm btn-primary">Add to Shelf</button>
-                                    </div>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-fill">
-                                        <span class="fw-medium d-block mb-0">Dracula</span>
-                                        <span class="text-muted d-block fs-12">by Bram Stoker</span>
-                                    </div>
-                                    <div>
-                                        <button type="button" class="btn btn-sm btn-primary">Add to Shelf</button>
-                                    </div>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-fill">
-                                        <span class="fw-medium d-block mb-0">The Eve of Saint Agnes</span>
-                                        <span class="text-muted d-block fs-12">by John Keats</span>
-                                    </div>
-                                    <div>
-                                        <button type="button" class="btn btn-sm btn-primary">Add to Shelf</button>
-                                    </div>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Overdue Alerts</h2>
+                <a href="{{ route('transaction.index', ['status' => 'overdue']) }}" class="btn btn-ghost btn-sm">View All</a>
             </div>
-            <!-- Audience Stats -> Borrowing Stats -->
-            <div class="col-xxl-6">
-                <div class="card custom-card">
-                    <div class="card-header justify-content-between flex-wrap">
-                        <div class="card-title">
-                            Borrowing Statistics
-                        </div>
-                        <div class="d-flex gap-2">
-                            <div class="btn btn-outline-light border btn-full btn-sm">Today</div>
-                            <div class="btn btn-outline-light border btn-full btn-sm">Weekly</div>
-                            <div class="btn btn-light border btn-full btn-sm">Yearly</div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div id="borrowing-stats" class=""></div>
-                    </div>
-                </div>
-            </div>
-            <!-- Requests -->
-            <div class="col-xxl-3">
-                <div class="card custom-card">
-                    <div class="card-header justify-content-between">
-                        <div class="card-title">
-                            Loan Requests
-                        </div>
-                        <a href="javascript:void(0);" class="btn btn-light btn-sm text-muted">
-                            View All
-                        </a>
-                    </div>
-                    <div class="card-body">
-                        <ul class="list-unstyled personal-favourite mb-0">
-                            <li>
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-fill text-truncate">
-                                        <span class="fw-medium d-block mb-0">Fretchelyn Espatero</span>
-                                        <span class="text-muted d-block fs-12 w-75 text-truncate">requests "Pride and Prejudice"</span>
-                                    </div>
-                                    <div class="btn-list text-nowrap">
-                                        <button type="button" class="btn btn-icon btn-sm btn-success-light">
-                                            <i class="ri-check-line"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-icon btn-sm btn-danger-light me-0">
-                                            <i class="ri-close-line"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+            <div class="card-body">
+                <ul class="divide-y divide-parchment-200/80 dark:divide-walnut-800">
+                    @forelse ($overdueTransactions as $overdue)
+                        <li class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium text-ink dark:text-parchment-100">
+                                    {{ $overdue->student ? $overdue->student->firstname . ' ' . $overdue->student->lastname : 'Unknown Student' }}
+                                </p>
+                                <p class="truncate text-xs text-walnut-400 dark:text-walnut-300">
+                                    &ldquo;{{ $overdue->book->name ?? 'Deleted Book' }}&rdquo; &middot; Due {{ $overdue->due_date?->format('M d, Y') }}
+                                </p>
+                            </div>
+                            <form action="{{ route('transaction.return', $overdue->id) }}" method="POST" class="shrink-0">
+                                @csrf
+                                <button type="submit" class="btn btn-soft-success btn-sm" title="Mark as Returned">
+                                    <x-icon name="check" class="h-3.5 w-3.5" />
+                                    Return
+                                </button>
+                            </form>
+                        </li>
+                    @empty
+                        <li class="py-6 text-center text-sm text-walnut-400 dark:text-walnut-300">No overdue loans right now.</li>
+                    @endforelse
+                </ul>
             </div>
         </div>
-        <!-- End::Row-2 -->
+    </div>
 
-        <!-- Start::Row-3 -->
-        <div class="row">
-            <div class="col-xl-12">
-                <div class="card custom-card">
-                    <div class="card-header justify-content-between">
-                        <div class="card-title">
-                            Recent Loans
-                        </div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <div>
-                                <input class="form-control form-control-sm" type="text" placeholder="Search Here">
-                            </div>
-                            <div class="dropdown">
-                                <a href="javascript:void(0);" class="btn btn-primary btn-sm btn-wave waves-effect waves-light" data-bs-toggle="dropdown" aria-expanded="false"> Sort By<i class="ri-arrow-down-s-line align-middle ms-1 d-inline-block"></i> 
-                                </a>
-                                <ul class="dropdown-menu" role="menu">
-                                    <li><a class="dropdown-item" href="javascript:void(0);">New</a></li>
-                                    <li><a class="dropdown-item" href="javascript:void(0);">Popular</a></li>
-                                    <li><a class="dropdown-item" href="javascript:void(0);">Due Soon</a></li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table text-nowrap table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Date</th>
-                                        <th scope="col">Book</th>
-                                        <th scope="col">Borrower</th>
-                                        <th scope="col">Due Date</th>
-                                        <th scope="col">Status</th>
-                                        <th scope="col">Copies</th>
-                                        <th scope="col">Returned (%)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>2024-02-15</td>
-                                        <td>Candide</td>
-                                        <td>Prince Bryan Dandin</td>
-                                        <td>2025-12-01</td>
-                                        <td><span class="badge bg-success">Returned</span></td>
-                                        <td>1</td>
-                                        <td>100%</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2025-02-14</td>
-                                        <td>Piers the Ploughman</td>
-                                        <td>Prince Bryan Dandin</td>
-                                        <td>2025-12-01</td>
-                                        <td><span class="badge bg-warning">Pending</span></td>
-                                        <td>1</td>
-                                        <td>0%</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2024-02-13</td>
-                                        <td>Iliad</td>
-                                        <td>John Keats</td>
-                                        <td>2025-12-05</td>
-                                        <td><span class="badge bg-danger">Overdue</span></td>
-                                        <td>1</td>
-                                        <td>0%</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="card-footer border-top-0"> 
-                        <div class="d-flex align-items-center"> 
-                            <div> Showing 3 Entries <i class="bi bi-arrow-right ms-2 fw-semibold"></i> </div>
-                            <div class="ms-auto"> 
-                            <nav aria-label="Page navigation" class="pagination-style-
-                            <1 mb-0">
-                                    <ul class="pagination mb-0">
-                                        <li class="page-item disabled">
-                                            <a class="page-link" href="javascript:void(0);" tabindex="-1">Previous</a>
-                                        </li>
-                                        <li class="page-item active"><a class="page-link" href="javascript:void(0);">1</a></li>
-                                        <li class="page-item"><a class="page-link" href="javascript:void(0);">2</a></li>
-                                        <li class="page-item"><a class="page-link" href="javascript:void(0);">3</a></li>
-                                        <li class="page-item">
-                                            <a class="page-link" href="javascript:void(0);">Next</a>
-                                        </li>
-                                    </ul>
-                                </nav>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    {{-- Recent loans -------------------------------------------------- --}}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Recent Loans</h2>
+            <a href="{{ route('transaction.index') }}" class="btn btn-soft-primary btn-sm">Manage All Transactions</a>
+        </div>
+        <div class="card-body">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>TXN #</th>
+                            <th>Date Borrowed</th>
+                            <th>Book</th>
+                            <th>Borrower</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($recentTransactions as $txn)
+                            <tr>
+                                <td class="cell-strong">{{ $txn->txn_no }}</td>
+                                <td>{{ $txn->date_borrowed?->format('Y-m-d') ?? $txn->date_borrowed }}</td>
+                                <td>{{ $txn->book->name ?? 'Archived Book' }}</td>
+                                <td>{{ $txn->student ? $txn->student->firstname . ' ' . $txn->student->lastname : 'N/A' }}</td>
+                                <td>{{ $txn->due_date?->format('Y-m-d') ?? $txn->due_date }}</td>
+                                <td>
+                                    @if ($txn->status === 'Returned')
+                                        <span class="badge badge-success">Returned</span>
+                                    @elseif ($txn->status === 'Overdue')
+                                        <span class="badge badge-danger">Overdue</span>
+                                    @else
+                                        <span class="badge badge-warning">Borrowed</span>
+                                    @endif
+                                </td>
+                                <td class="text-right">
+                                    @if (!$txn->isReturned())
+                                        <form action="{{ route('transaction.return', $txn->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-soft-success btn-sm">Mark Returned</button>
+                                        </form>
+                                    @else
+                                        <span class="text-xs text-walnut-400 dark:text-walnut-300">
+                                            Returned {{ $txn->return_date?->format('M d, Y') }}
+                                        </span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="py-8 text-center text-walnut-400 dark:text-walnut-300">
+                                    No loan transactions recorded yet.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
-        <!-- End::Row-3 -->
-
+    </div>
+</div>
 @endsection
