@@ -58,10 +58,32 @@ Local snapshots in `database/backups/` are git-ignored because they can contain 
 
 ### Demo Accounts (Created by `DatabaseSeeder`)
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@keatslibrary.test` | `password` |
-| Student | `student@usm.edu.ph` | `password` |
+| Role | Student ID | Email | Password |
+| --- | --- | --- | --- |
+| Admin | — | `admin@keatslibrary.test` | `password` (local fallback) |
+| Student | `24-57197` | `esparterofretchelyn@gmail.com` | preserved local hash |
+| Student | `24-94677` | `dandinprince@gmail.com` | preserved local hash |
+
+The seeder never replaces the password of an account that already exists. On a fresh database it falls back to `SEED_DEFAULT_PASSWORD` (default `password`) unless a bcrypt hash is supplied for that account.
+
+## Deploying to Render (Free demo)
+
+`render.yaml` describes a free Docker web service. Connect the repository to Render and create a Blueprint; Render builds the Dockerfile and runs `docker/entrypoint.sh` on every boot.
+
+Set these secrets in the Render dashboard (they are marked `sync: false` in the blueprint):
+
+| Variable | Value |
+| --- | --- |
+| `SEED_ADMIN_PASSWORD_HASH` | the local bcrypt hash for the admin account |
+| `SEED_STUDENT_1_PASSWORD_HASH` | the local bcrypt hash for Fretchelyn |
+| `SEED_STUDENT_2_PASSWORD_HASH` | the local bcrypt hash for Prince Bryan |
+
+`APP_KEY` and `APP_URL` are generated automatically on boot when left blank.
+
+At startup the entrypoint creates the SQLite file, runs `migrate --force`, seeds the demo dataset, caches config/routes/views, and starts Nginx + PHP-FPM on Render's `PORT`.
+
+**Important:** Render Free services have an ephemeral filesystem. The SQLite database, sessions, and uploaded registration documents are recreated from the seeder on every restart or redeploy, and anything added afterwards is lost. That is fine for a demo; attach a paid persistent disk (or use an external database and object storage) before treating the deployment as real storage.
+
 
 ## Running Tests
 

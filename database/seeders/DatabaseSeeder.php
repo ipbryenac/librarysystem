@@ -16,73 +16,56 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Seed the application's database with the demo library dataset.
+     *
+     * Existing users keep their current password hashes. On a fresh database
+     * (for example Render's ephemeral demo filesystem) passwords come from the
+     * SEED_*_PASSWORD_HASH environment variables, with a local fallback.
      */
     public function run(): void
     {
-        $admin = User::updateOrCreate(
-            ['email' => 'admin@keatslibrary.test'],
-            [
-                'student_id' => null,
-                'firstname' => 'John',
-                'middlename' => null,
-                'lastname' => 'Keats',
-                'course' => null,
-                'year_level' => null,
-                'role' => 'admin',
-                'password' => Hash::make('password'),
-                'email_verified_at' => now(),
-            ]
-        );
+        $admin = $this->seedUser([
+            'email' => 'admin@keatslibrary.test',
+            'student_id' => null,
+            'firstname' => 'John',
+            'middlename' => null,
+            'lastname' => 'Keats',
+            'course' => null,
+            'year_level' => null,
+            'role' => 'admin',
+        ], 'admin');
 
         $studentRecords = [
             [
-                'student_id' => '2024-0001',
+                'student_id' => '24-57197',
+                'firstname' => 'Fretchelyn',
+                'middlename' => null,
+                'lastname' => 'Espartero',
+                'email' => 'esparterofretchelyn@gmail.com',
+                'course' => 'BPAD',
+                'year_level' => 3,
+                'password_env' => 'student_1',
+            ],
+            [
+                'student_id' => '24-94677',
                 'firstname' => 'Prince Bryan',
                 'middlename' => null,
                 'lastname' => 'Dandin',
-                'email' => 'student@usm.edu.ph',
+                'email' => 'dandinprince@gmail.com',
                 'course' => 'BSCS',
                 'year_level' => 3,
-            ],
-            [
-                'student_id' => '2024-0002',
-                'firstname' => 'Fretchelyn',
-                'middlename' => null,
-                'lastname' => 'Espatero',
-                'email' => 'fespatero@usm.edu.ph',
-                'course' => 'BSIT',
-                'year_level' => 2,
-            ],
-            [
-                'student_id' => '2024-0003',
-                'firstname' => 'Renzo',
-                'middlename' => null,
-                'lastname' => 'Ballesteros',
-                'email' => 'rballesteros@usm.edu.ph',
-                'course' => 'BSCS',
-                'year_level' => 4,
+                'password_env' => 'student_2',
             ],
         ];
 
         $students = [];
         foreach ($studentRecords as $data) {
-            $user = User::updateOrCreate(
-                ['email' => $data['email']],
-                [
-                    'student_id' => $data['student_id'],
-                    'firstname' => $data['firstname'],
-                    'middlename' => $data['middlename'],
-                    'lastname' => $data['lastname'],
-                    'course' => $data['course'],
-                    'year_level' => $data['year_level'],
-                    'role' => 'student',
-                    'password' => Hash::make('password'),
-                    'email_verified_at' => now(),
-                ]
-            );
+            $passwordKey = $data['password_env'];
+            unset($data['password_env']);
 
-            $students[] = Student::updateOrCreate(
+            $user = $this->seedUser($data + ['role' => 'student'], $passwordKey);
+
+            $students[$data['student_id']] = Student::updateOrCreate(
                 ['student_id' => $data['student_id']],
                 [
                     'user_id' => $user->id,
@@ -92,6 +75,10 @@ class DatabaseSeeder extends Seeder
                     'email' => $data['email'],
                     'course' => $data['course'],
                     'year_level' => $data['year_level'],
+                    'verification_status' => 'verified',
+                    'verified_at' => now(),
+                    'verified_by' => $admin->id,
+                    'verification_note' => null,
                 ]
             );
         }
@@ -113,66 +100,142 @@ class DatabaseSeeder extends Seeder
         }
 
         $bookRecords = [
-            ['name' => 'The Eve of St. Agnes', 'author' => 'John Keats', 'isbn' => 'ISBN-KEATS00001', 'category' => 'Classic Literature'],
-            ['name' => 'Pride and Prejudice', 'author' => 'Jane Austen', 'isbn' => 'ISBN-AUSTEN0002', 'category' => 'Classic Literature', 'copies' => 2],
-            ['name' => 'Candide', 'author' => 'Voltaire', 'isbn' => 'ISBN-VOLT000003', 'category' => 'Philosophy'],
-            ['name' => 'Dracula', 'author' => 'Bram Stoker', 'isbn' => 'ISBN-STOKER0004', 'category' => 'Classic Literature'],
-            ['name' => 'Clean Code', 'author' => 'Robert C. Martin', 'isbn' => 'ISBN-CLEAN00005', 'category' => 'Computer Science', 'copies' => 3],
-            ['name' => 'Design Patterns', 'author' => 'Erich Gamma et al.', 'isbn' => 'ISBN-GOF0000006', 'category' => 'Computer Science'],
-            ['name' => 'The Iliad', 'author' => 'Homer', 'isbn' => 'ISBN-HOMER00007', 'category' => 'History', 'copies' => 2],
-            ['name' => 'Introduction to Algorithms', 'author' => 'Thomas H. Cormen', 'isbn' => 'ISBN-CLRS000008', 'category' => 'Science & Mathematics', 'copies' => 4],
+            ['name' => 'The Eve of St. Agnes', 'author' => 'John Keats', 'isbn' => 'ISBN-KEATS00001', 'category' => 'Classic Literature', 'copies' => 1, 'date_added' => '2026-12-11 13:33:00'],
+            ['name' => 'Pride and Prejudice', 'author' => 'Jane Austen', 'isbn' => 'ISBN-AUSTEN0002', 'category' => 'Classic Literature', 'copies' => 1, 'date_added' => '2026-12-11 13:33:00'],
+            ['name' => 'Candide', 'author' => 'Voltaire', 'isbn' => 'ISBN-VOLT000003', 'category' => 'Philosophy', 'copies' => 1, 'date_added' => '2026-12-11 13:33:00'],
+            ['name' => 'Dracula', 'author' => 'Bram Stoker', 'isbn' => 'ISBN-STOKER0004', 'category' => 'Classic Literature', 'copies' => 1, 'date_added' => '2026-12-11 13:33:00'],
+            ['name' => 'Clean Code', 'author' => 'Robert C. Martin', 'isbn' => 'ISBN-CLEAN00005', 'category' => 'Computer Science', 'copies' => 1, 'date_added' => '2026-12-11 13:33:00'],
+            ['name' => 'Design Patterns', 'author' => 'Erich Gamma et al.', 'isbn' => 'ISBN-GOF0000006', 'category' => 'Computer Science', 'copies' => 1, 'date_added' => '2026-12-11 13:33:00'],
+            ['name' => 'The Iliad', 'author' => 'Homer', 'isbn' => 'ISBN-HOMER00007', 'category' => 'History', 'copies' => 1, 'date_added' => '2026-12-11 13:33:00'],
+            ['name' => 'Introduction to Algorithms', 'author' => 'Thomas H. Cormen', 'isbn' => 'ISBN-CLRS000008', 'category' => 'Science & Mathematics', 'copies' => 1, 'date_added' => '2026-12-11 13:33:00'],
+            ['name' => 'The Odyssey', 'author' => 'Homer', 'isbn' => 'ISBN-HITJESGEDJIS', 'category' => 'History', 'copies' => 1, 'date_added' => '2026-12-12 08:11:01'],
+            ['name' => 'El Filibusterismo', 'author' => 'Jose Rizal', 'isbn' => 'ISBN-OGLIY3FJ3MQK', 'category' => 'Classic Literature', 'copies' => 6, 'date_added' => '2026-12-13 10:01:58'],
+            ['name' => 'Hamlet', 'author' => 'William Shakespeare', 'isbn' => 'ISBN-X3KL3JAQV1GN', 'category' => 'Classic Literature', 'copies' => 12, 'date_added' => '2026-12-13 10:59:13'],
+            ['name' => 'Frankenstein', 'author' => 'Mary Shelly', 'isbn' => 'ISBN-1SYQ2AD82ZRC', 'category' => 'Classic Literature', 'copies' => 5, 'date_added' => '2026-12-13 13:08:07'],
         ];
 
         $books = [];
         foreach ($bookRecords as $record) {
-            $books[] = Book::firstOrCreate(
+            $book = Book::updateOrCreate(
                 ['isbn' => $record['isbn']],
                 [
                     'name' => $record['name'],
                     'author' => $record['author'],
                     'category_id' => $categories[$record['category']]->id,
-                    'copies' => $record['copies'] ?? 1,
+                    'copies' => $record['copies'],
                     'is_active' => 1,
                 ]
             );
+
+            if ($book->wasRecentlyCreated) {
+                $this->setCreatedDate($book, 'date_added', $record['date_added']);
+            }
+
+            $books[$record['isbn']] = $book;
         }
 
-        if (Transaction::count() === 0) {
-            // Returned transaction
-            Transaction::create([
-                'txn_no' => 'TXN-DEMO0001',
-                'student_id' => $students[0]->id,
-                'book_id' => $books[2]->id,
-                'by' => 'admin: ' . $admin->name,
-                'date_added' => now()->subDays(20),
-                'date_borrowed' => now()->subDays(20),
-                'due_date' => now()->subDays(6)->toDateString(),
-                'return_date' => now()->subDays(8),
-            ]);
-
-            // Active borrowed transaction (due in 10 days)
-            Transaction::create([
-                'txn_no' => 'TXN-DEMO0002',
-                'student_id' => $students[0]->id,
-                'book_id' => $books[4]->id,
-                'by' => 'admin: ' . $admin->name,
-                'date_added' => now()->subDays(4),
-                'date_borrowed' => now()->subDays(4),
-                'due_date' => now()->addDays(10)->toDateString(),
+        $transactionRecords = [
+            [
+                'txn_no' => 'TXN-FD6VEHIS',
+                'student_id' => '24-57197',
+                'isbn' => 'ISBN-AUSTEN0002',
+                'by' => 'student: Fretchelyn Espartero',
+                'date_borrowed' => '2026-12-13 04:08:14',
+                'due_date' => '2026-12-27',
+                'date_added' => '2026-12-13 04:08:14',
                 'return_date' => null,
-            ]);
-
-            // Overdue transaction
-            Transaction::create([
-                'txn_no' => 'TXN-DEMO0003',
-                'student_id' => $students[1]->id,
-                'book_id' => $books[1]->id,
-                'by' => 'admin: ' . $admin->name,
-                'date_added' => now()->subDays(21),
-                'date_borrowed' => now()->subDays(21),
-                'due_date' => now()->subDays(7)->toDateString(),
+            ],
+            [
+                'txn_no' => 'TXN-NSLNHHNB',
+                'student_id' => '24-94677',
+                'isbn' => 'ISBN-OGLIY3FJ3MQK',
+                'by' => 'student: Prince Bryan Dandin',
+                'date_borrowed' => '2026-12-13 10:18:15',
+                'due_date' => '2027-03-13',
+                'date_added' => '2026-12-13 10:18:15',
                 'return_date' => null,
-            ]);
+            ],
+            [
+                'txn_no' => 'TXN-NBWK97C1',
+                'student_id' => '24-94677',
+                'isbn' => 'ISBN-HOMER00007',
+                'by' => 'student: Prince Bryan Dandin',
+                'date_borrowed' => '2026-12-13 10:18:28',
+                'due_date' => '2026-12-14',
+                'date_added' => '2026-12-13 10:18:28',
+                'return_date' => null,
+            ],
+            [
+                'txn_no' => 'TXN-P5BETONN',
+                'student_id' => '24-57197',
+                'isbn' => 'ISBN-X3KL3JAQV1GN',
+                'by' => 'student: Fretchelyn Espartero',
+                'date_borrowed' => '2026-12-13 11:00:48',
+                'due_date' => '2027-01-07',
+                'date_added' => '2026-12-13 11:00:48',
+                'return_date' => null,
+            ],
+        ];
+
+        foreach ($transactionRecords as $record) {
+            $transaction = Transaction::firstOrCreate(
+                ['txn_no' => $record['txn_no']],
+                [
+                    'student_id' => $students[$record['student_id']]->id,
+                    'book_id' => $books[$record['isbn']]->id,
+                    'by' => $record['by'],
+                    'date_borrowed' => $record['date_borrowed'],
+                    'due_date' => $record['due_date'],
+                    'return_date' => $record['return_date'],
+                ]
+            );
+
+            if ($transaction->wasRecentlyCreated) {
+                $this->setCreatedDate($transaction, 'date_added', $record['date_added']);
+            }
         }
+    }
+
+    /**
+     * Create the account on first run, then keep its profile details current
+     * without ever replacing an existing password hash.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function seedUser(array $attributes, string $passwordKey): User
+    {
+        $user = User::firstOrCreate(
+            ['email' => $attributes['email']],
+            $attributes + ['password' => $this->passwordHash($passwordKey)]
+        );
+
+        if ($user->wasRecentlyCreated) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        } else {
+            $user->fill($attributes)->save();
+        }
+
+        return $user;
+    }
+
+    private function passwordHash(string $configKey): string
+    {
+        $hash = config('seeding.password_hashes.' . $configKey);
+
+        if (is_string($hash) && str_starts_with($hash, '$2')) {
+            return $hash;
+        }
+
+        return Hash::make(config('seeding.default_password', 'password'));
+    }
+
+    /**
+     * Backdate a timestamp column that Eloquent manages automatically.
+     */
+    private function setCreatedDate(Book|Transaction $model, string $column, string $value): void
+    {
+        $model->timestamps = false;
+        $model->forceFill([$column => $value])->save();
+        $model->timestamps = true;
     }
 }
