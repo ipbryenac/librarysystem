@@ -75,7 +75,7 @@
             @endif
 
             <!-- Summary Cards -->
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
                 <div class="card">
                     <div class="card-body">
                         <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-walnut-400 dark:text-walnut-300">Currently Borrowed</p>
@@ -101,7 +101,71 @@
                         <p class="mt-1 text-xs text-walnut-400 dark:text-walnut-300">Completed borrow history</p>
                     </div>
                 </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-walnut-400 dark:text-walnut-300">Pending Requests</p>
+                        <p class="mt-1 font-serif text-3xl font-semibold text-brass-700 dark:text-brass-300">{{ $pendingReservations->count() }}</p>
+                        <p class="mt-1 text-xs text-walnut-400 dark:text-walnut-300">Awaiting librarian checkout</p>
+                    </div>
+                </div>
             </div>
+
+            <!-- My Requests (Pending Reservations) -->
+            @if($student && $pendingReservations->isNotEmpty())
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">My Pending Requests</h3>
+                        <p class="card-subtitle">These books are reserved for you. Present the claim slip at the desk to check them out.</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Reservation #</th>
+                                        <th>Book</th>
+                                        <th>Author</th>
+                                        <th>Loan Length</th>
+                                        <th>Pick Up By</th>
+                                        <th>Expires</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($pendingReservations as $res)
+                                        <tr>
+                                            <td class="whitespace-nowrap font-mono text-xs">{{ $res->res_no }}</td>
+                                            <td class="cell-strong">{{ $res->book->name ?? 'Archived Book' }}</td>
+                                            <td>{{ $res->book->author ?? '—' }}</td>
+                                            <td class="whitespace-nowrap">{{ $res->loan_length_label }}</td>
+                                            <td class="whitespace-nowrap text-xs">{{ $res->pickup_label }}</td>
+                                            <td class="whitespace-nowrap text-xs text-burgundy-600 dark:text-burgundy-400">{{ $res->expires_at?->format('M d, Y H:i') }}</td>
+                                            <td>
+                                                <div class="flex items-center justify-end gap-1.5">
+                                                    <a href="{{ route('student.reservation.slip', $res->id) }}"
+                                                        class="btn btn-primary btn-sm" title="View Claim Slip">
+                                                        <x-icon name="receipt" class="h-3.5 w-3.5" />
+                                                        Slip
+                                                    </a>
+                                                    <form action="{{ route('student.reservation.cancel', $res->id) }}" method="POST"
+                                                        data-confirm="Cancel this request? The copy will be released for others." data-confirm-ok="Cancel request">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-danger btn-sm" title="Cancel Request">
+                                                            <x-icon name="x" class="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            @endif
 
             <!-- Borrow History -->
             <div class="card">
@@ -147,6 +211,15 @@
                                                 @else
                                                     <span class="badge badge-warning">Borrowed</span>
                                                 @endif
+                                                @if($txn->fineAmount() > 0)
+                                                    <span class="mt-1 block text-xs font-semibold text-burgundy-600 dark:text-burgundy-400">
+                                                        Fine {{ $txn->formattedFine() }} ({{ $txn->overdueDays() }} {{ Str::plural('day', $txn->overdueDays()) }} overdue)
+                                                    </span>
+                                                @endif
+                                                @if($txn->reservation)
+                                                    <a href="{{ route('student.reservation.receipt', $txn->reservation->id) }}"
+                                                        class="ml-1 text-xs font-semibold text-brass-700 underline-offset-2 hover:underline dark:text-brass-300">Receipt</a>
+                                                @endif
                                             </td>
                                         </tr>
                                     @endforeach
@@ -181,6 +254,11 @@
                     @else
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                             @foreach($books as $book)
+                                @php
+                                    $availableForReservation = $book->availableForReservation();
+                                    $hasPendingHold = $student && $book->hasPendingReservationBy($student->id);
+                                    $pendingHold = $hasPendingHold ? $book->pendingReservations()->where('student_id', $student->id)->first() : null;
+                                @endphp
                                 <div class="flex flex-col justify-between rounded-lg border border-parchment-200 bg-parchment-50/60 p-4 transition hover:border-parchment-300 dark:border-walnut-800 dark:bg-walnut-950/40">
                                     <div>
                                         <div class="flex items-start justify-between gap-2">
@@ -189,8 +267,12 @@
                                                 <span class="badge badge-warning shrink-0">
                                                     {{ $book->copies > 1 ? 'All '.$book->copies.' on loan' : 'On loan' }}
                                                 </span>
+                                            @elseif($hasPendingHold)
+                                                <span class="badge badge-primary shrink-0">Your request pending</span>
+                                            @elseif($availableForReservation > 0)
+                                                <span class="badge badge-success shrink-0">{{ $availableForReservation }} of {{ $book->copies }} available</span>
                                             @else
-                                                <span class="badge badge-success shrink-0">{{ $book->availableCopies() }} of {{ $book->copies }} available</span>
+                                                <span class="badge badge-warning shrink-0">Reserved by others</span>
                                             @endif
                                         </div>
                                         <p class="mt-1 text-sm text-walnut-500 dark:text-walnut-200">by {{ $book->author }}</p>
@@ -204,19 +286,30 @@
                                             <button type="button" disabled class="btn btn-secondary btn-sm w-full cursor-not-allowed opacity-60">
                                                 On Loan
                                             </button>
-                                        @elseif($student && $student->isVerified())
+                                        @elseif($hasPendingHold)
+                                            <a href="{{ route('student.reservation.slip', $pendingHold->id) }}"
+                                                class="btn btn-primary btn-sm w-full">
+                                                <x-icon name="receipt" class="h-4 w-4" />
+                                                View Claim Slip
+                                            </a>
+                                        @elseif($student && $student->isVerified() && $availableForReservation > 0)
                                             <button type="button"
                                                 data-borrow-trigger
                                                 data-book-id="{{ $book->id }}"
                                                 data-book-title="{{ $book->name }}"
                                                 class="btn btn-primary btn-sm w-full">
                                                 <x-icon name="book" class="h-4 w-4" />
-                                                Borrow This Book
+                                                Request to Borrow
+                                            </button>
+                                        @elseif($student && $student->isVerified())
+                                            <button type="button" disabled class="btn btn-secondary btn-sm w-full cursor-not-allowed opacity-60"
+                                                title="All copies are currently on loan or reserved">
+                                                Unavailable
                                             </button>
                                         @else
                                             <button type="button" disabled class="btn btn-secondary btn-sm w-full cursor-not-allowed opacity-60"
                                                 title="{{ ! $student ? 'Your account is not linked to a student profile yet' : 'Borrowing unlocks after librarian verification' }}">
-                                                Borrow This Book
+                                                Request to Borrow
                                             </button>
                                         @endif
                                     </div>

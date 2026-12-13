@@ -103,7 +103,7 @@ Students | Index
                                             <x-icon name="pencil" class="h-4 w-4" />
                                         </a>
 
-                                        <form action="{{ route('student.destroy', $student->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this student?');">
+                                        <form action="{{ route('student.destroy', $student->id) }}" method="POST" data-confirm="Are you sure you want to delete this student?" data-confirm-ok="Delete">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-icon" title="Delete Student" aria-label="Delete {{ $student->firstname }} {{ $student->lastname }}">

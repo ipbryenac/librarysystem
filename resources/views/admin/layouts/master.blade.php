@@ -42,5 +42,7 @@
     </div>
 
     @stack('scripts')
+
+    <x-parchment-confirm />
 </body>
 </html>

@@ -23,6 +23,13 @@ An academic **Library Management System** built with **Laravel 12**, **PHP 8.2+*
   - Summary metrics for active loans, overdue items, and returned books.
   - Personal borrow history table and searchable **Library Catalog**, newest arrivals first, with live "x of y available" badges and instant multi-category filtering.
   - Borrow directly from a catalog card or the 3D shelves, choosing a **7 / 14 / 21-day** loan or a custom stay in a parchment dialog.
+- **Reservation &amp; Desk Checkout (4-step circulation)**
+  1. **Online request** — a verified student submits a *Request to Borrow* with a loan length (7/14/21/custom days) and a pickup date. The copy is held immediately (max 3 open requests per student; no duplicate request for the same title).
+  2. **Claim slip** — the student gets a printable slip (`RSV-...`) with a QR code. The due-date timer has **not** started yet.
+  3. **Verification at the desk** — the librarian scans the QR code (or opens the admin reservation), confirms the due date, and the loan is created (`TXN-...`) with the clock starting at that moment. Double-scan is blocked.
+  4. **Checkout receipt** — a printable receipt with the transaction number, book, due date, and return instructions is available to both the librarian and the student.
+  - Holds expire 48 hours after the requested pickup date; `php artisan reservations:expire` sweeps them (listings also expire stale holds lazily, which suits always-on-sleeping hosts like Render Free).
+  - Students are emailed on request, checkout, and librarian cancellation (set real `MAIL_*` SMTP values on the host — locally they go to the log). Overdue loans accrue a fine of ₱10.00/day, shown on the student history, the admin register, and the return confirmation.
 - **3D Catalog & Appearance**
   - Shared three.js shelf view (`/catalog-3d`) for admins and students, with search that carries across the card and 3D views, one-finger shelf swiping on phones, and a flip control between both ways of browsing.
   - Admins can add a book or category straight from the 3D catalog; saving returns to the shelves so the new volume appears immediately.

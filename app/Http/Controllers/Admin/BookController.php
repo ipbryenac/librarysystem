@@ -60,7 +60,7 @@ class BookController extends Controller
         ]);
 
         if (empty($validated['isbn'])) {
-            $validated['isbn'] = 'ISBN-' . strtoupper(Str::random(12));
+            $validated['isbn'] = 'ISBN-'.strtoupper(Str::random(12));
         }
 
         $validated['copies'] = $validated['copies'] ?? 1;
@@ -85,7 +85,7 @@ class BookController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'isbn' => 'nullable|string|max:255|unique:books,isbn,' . $id,
+            'isbn' => 'nullable|string|max:255|unique:books,isbn,'.$id,
             'is_active' => 'required|boolean',
             'author' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
@@ -124,6 +124,10 @@ class BookController extends Controller
 
         if ($book->activeTransactions()->exists()) {
             return back()->with('error', 'Cannot archive book: One or more copies are currently borrowed.');
+        }
+
+        if ($book->pendingReservations()->exists()) {
+            return back()->with('error', 'Cannot archive book: copies are reserved by pending pickup requests.');
         }
 
         $book->delete();

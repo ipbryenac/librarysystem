@@ -282,12 +282,12 @@ test('converting a student with history to admin is blocked, without history the
             $book = Book::create([
                 'name' => 'Endymion',
                 'author' => 'John Keats',
-                'isbn' => 'ISBN-' . strtoupper(\Illuminate\Support\Str::random(8)),
+                'isbn' => 'ISBN-'.strtoupper(\Illuminate\Support\Str::random(8)),
                 'category_id' => $category->id,
                 'is_active' => 1,
             ]);
             Transaction::create([
-                'txn_no' => 'TXN-' . strtoupper(\Illuminate\Support\Str::random(8)),
+                'txn_no' => 'TXN-'.strtoupper(\Illuminate\Support\Str::random(8)),
                 'student_id' => $student->id,
                 'book_id' => $book->id,
                 'by' => 'admin: Test',
@@ -326,7 +326,7 @@ test('students can borrow available books from their portal and cannot borrow th
         $user = User::factory()->student()->create();
         $student = Student::create([
             'user_id' => $user->id,
-            'student_id' => $prefix . $user->student_id,
+            'student_id' => $prefix.$user->student_id,
             'firstname' => $user->firstname,
             'lastname' => $user->lastname,
             'email' => $user->email,
@@ -358,28 +358,37 @@ test('students can borrow available books from their portal and cannot borrow th
     $this->actingAs($admin)->post('/student/borrow', ['book_id' => $book->id])
         ->assertForbidden();
 
-    // The student borrows the book — a 14-day loan is created for them.
-    $this->actingAs($studentUser)->post('/student/borrow', ['book_id' => $book->id])
+    // The student requests to borrow the book — creates a pending reservation.
+    $pickupDate = now()->addDay()->format('Y-m-d');
+    $this->actingAs($studentUser)->post('/student/borrow', [
+        'book_id' => $book->id,
+        'loan_length' => '14',
+        'pickup_at' => $pickupDate,
+    ])
         ->assertRedirect(route('student.dashboard'))
         ->assertSessionHas('success');
 
-    $transaction = Transaction::where('book_id', $book->id)->firstOrFail();
-    expect($transaction->student_id)->toBe($student->id)
-        ->and($transaction->due_date->toDateString())->toBe(now()->addDays(14)->toDateString())
-        ->and($transaction->isReturned())->toBeFalse();
+    $reservation = \App\Models\Reservation::where('book_id', $book->id)->firstOrFail();
+    expect($reservation->student_id)->toBe($student->id)
+        ->and($reservation->status)->toBe('pending')
+        ->and($reservation->effectiveLoanDays())->toBe(14);
 
-    // Their portal now shows the loan and the book as checked out.
+    // Their portal now shows the pending request.
     $this->actingAs($studentUser)->get('/student/dashboard')
         ->assertOk()
-        ->assertSee($transaction->txn_no)
-        ->assertSee('On Loan');
+        ->assertSee($reservation->res_no)
+        ->assertSee('Pending');
 
-    // Another student tries to borrow the same copy — blocked, still one loan.
-    $this->actingAs($otherUser)->post('/student/borrow', ['book_id' => $book->id])
+    // Another student tries to borrow the same copy — blocked, still one reservation.
+    $this->actingAs($otherUser)->post('/student/borrow', [
+        'book_id' => $book->id,
+        'loan_length' => '14',
+        'pickup_at' => $pickupDate,
+    ])
         ->assertRedirect(route('student.dashboard'))
         ->assertSessionHas('error');
 
-    expect(Transaction::where('book_id', $book->id)->count())->toBe(1);
+    expect(\App\Models\Reservation::where('book_id', $book->id)->where('status', 'pending')->count())->toBe(1);
 });
 
 test('students without a linked library profile cannot borrow', function () {
@@ -394,18 +403,22 @@ test('students without a linked library profile cannot borrow', function () {
         'is_active' => 1,
     ]);
 
-    $this->actingAs($orphanUser)->post('/student/borrow', ['book_id' => $book->id])
+    $this->actingAs($orphanUser)->post('/student/borrow', [
+        'book_id' => $book->id,
+        'loan_length' => '14',
+        'pickup_at' => now()->toDateString(),
+    ])
         ->assertRedirect(route('student.dashboard'))
         ->assertSessionHas('error');
 
     expect(Transaction::where('book_id', $book->id)->count())->toBe(0);
 });
 
-test('students can choose a 7, 14, 21 day or custom loan length when borrowing', function () {
+test('students can choose a 7, 14, 21 day or custom loan length when requesting a borrow', function () {
     $user = User::factory()->student()->create();
     Student::create([
         'user_id' => $user->id,
-        'student_id' => 'LEN-' . $user->student_id,
+        'student_id' => 'LEN-'.$user->student_id,
         'firstname' => $user->firstname,
         'lastname' => $user->lastname,
         'email' => $user->email,
@@ -425,25 +438,29 @@ test('students can choose a 7, 14, 21 day or custom loan length when borrowing',
         ]);
     };
 
-    // 7-day loan.
+    $pickupDate = now()->toDateString();
+
+    // 7-day loan request.
     $seven = $makeBook('Seven Day Loan', 'ISBN-LOAN-7');
     $this->actingAs($user)->post('/student/borrow', [
         'book_id' => $seven->id,
         'loan_length' => '7',
+        'pickup_at' => $pickupDate,
     ])->assertRedirect(route('student.dashboard'))->assertSessionHasNoErrors();
 
-    expect(Transaction::where('book_id', $seven->id)->firstOrFail()->due_date->toDateString())
-        ->toBe(now()->addDays(7)->toDateString());
+    expect(\App\Models\Reservation::where('book_id', $seven->id)->firstOrFail()->effectiveLoanDays())
+        ->toBe(7);
 
-    // 21-day loan.
+    // 21-day loan request.
     $twentyOne = $makeBook('Twenty One Day Loan', 'ISBN-LOAN-21');
     $this->actingAs($user)->post('/student/borrow', [
         'book_id' => $twentyOne->id,
         'loan_length' => '21',
+        'pickup_at' => $pickupDate,
     ])->assertRedirect(route('student.dashboard'))->assertSessionHasNoErrors();
 
-    expect(Transaction::where('book_id', $twentyOne->id)->firstOrFail()->due_date->toDateString())
-        ->toBe(now()->addDays(21)->toDateString());
+    expect(\App\Models\Reservation::where('book_id', $twentyOne->id)->firstOrFail()->effectiveLoanDays())
+        ->toBe(21);
 
     // Custom loan length (30 days).
     $custom = $makeBook('Custom Loan', 'ISBN-LOAN-CUSTOM');
@@ -451,19 +468,21 @@ test('students can choose a 7, 14, 21 day or custom loan length when borrowing',
         'book_id' => $custom->id,
         'loan_length' => 'custom',
         'custom_days' => 30,
+        'pickup_at' => $pickupDate,
     ])->assertRedirect(route('student.dashboard'))->assertSessionHasNoErrors();
 
-    expect(Transaction::where('book_id', $custom->id)->firstOrFail()->due_date->toDateString())
-        ->toBe(now()->addDays(30)->toDateString());
+    expect(\App\Models\Reservation::where('book_id', $custom->id)->firstOrFail()->effectiveLoanDays())
+        ->toBe(30);
 
     // Custom without a number is rejected.
     $missing = $makeBook('Missing Custom Days', 'ISBN-LOAN-MISSING');
     $this->actingAs($user)->post('/student/borrow', [
         'book_id' => $missing->id,
         'loan_length' => 'custom',
+        'pickup_at' => $pickupDate,
     ])->assertSessionHasErrors('custom_days');
 
-    expect(Transaction::where('book_id', $missing->id)->count())->toBe(0);
+    expect(\App\Models\Reservation::where('book_id', $missing->id)->count())->toBe(0);
 
     // Absurdly long custom loans are rejected (1–90 day ceiling).
     $tooLong = $makeBook('Too Long', 'ISBN-LOAN-LONG');
@@ -471,9 +490,10 @@ test('students can choose a 7, 14, 21 day or custom loan length when borrowing',
         'book_id' => $tooLong->id,
         'loan_length' => 'custom',
         'custom_days' => 120,
+        'pickup_at' => $pickupDate,
     ])->assertSessionHasErrors('custom_days');
 
-    expect(Transaction::where('book_id', $tooLong->id)->count())->toBe(0);
+    expect(\App\Models\Reservation::where('book_id', $tooLong->id)->count())->toBe(0);
 
     // The portal shows the parchment loan-length dialog with all options.
     $this->actingAs($user)->get('/student/dashboard')

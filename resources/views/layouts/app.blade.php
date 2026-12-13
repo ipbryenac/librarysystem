@@ -34,5 +34,7 @@
                 {{ $slot }}
             </main>
         </div>
+
+        <x-parchment-confirm />
     </body>
 </html>

@@ -18,22 +18,41 @@ class Library3DCatalogController extends Controller
      */
     public function index()
     {
+        $user = auth()->user();
+        $student = $user?->student;
+        $studentId = $student?->id;
+
         $books = Book::with('category')
             ->where('is_active', 1)
-            ->withCount('activeTransactions')
+            ->withCount(['activeTransactions', 'pendingReservations'])
             ->orderBy('name')
             ->take(self::MAX_RENDERED_BOOKS)
             ->get()
-            ->map(fn (Book $book) => [
-                'id' => $book->id,
-                'title' => $book->name,
-                'author' => $book->author,
-                'isbn' => $book->isbn,
-                'category' => $book->category?->name ?? 'Uncategorized',
-                'copies' => (int) $book->copies,
-                'availableCopies' => max(0, (int) $book->copies - (int) $book->active_transactions_count),
-                'available' => $book->active_transactions_count < $book->copies,
-            ])
+            ->map(function (Book $book) use ($studentId) {
+                $activeLoans = (int) $book->active_transactions_count;
+                $pendingHolds = (int) $book->pending_reservations_count;
+                $availableForReservation = max(0, $book->copies - $activeLoans - $pendingHolds);
+                $myReservation = $studentId
+                    ? $book->pendingReservations()->where('student_id', $studentId)->first()
+                    : null;
+                $hasMyHold = $myReservation !== null;
+
+                return [
+                    'id' => $book->id,
+                    'title' => $book->name,
+                    'author' => $book->author,
+                    'isbn' => $book->isbn,
+                    'category' => $book->category?->name ?? 'Uncategorized',
+                    'copies' => (int) $book->copies,
+                    'activeLoans' => $activeLoans,
+                    'pendingHolds' => $pendingHolds,
+                    'availableCopies' => max(0, $book->copies - $activeLoans),
+                    'availableForReservation' => $availableForReservation,
+                    'available' => $availableForReservation > 0,
+                    'hasMyHold' => $hasMyHold,
+                    'myReservationId' => $myReservation?->id,
+                ];
+            })
             ->values();
 
         return view('library3d.catalog', [

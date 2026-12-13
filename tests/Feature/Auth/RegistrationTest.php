@@ -123,7 +123,11 @@ test('a pending registration cannot borrow until a librarian verifies it', funct
         'is_active' => 1,
     ]);
 
-    $this->actingAs($user)->post('/student/borrow', ['book_id' => $book->id])
+    $this->actingAs($user)->post('/student/borrow', [
+        'book_id' => $book->id,
+        'loan_length' => '14',
+        'pickup_at' => now()->toDateString(),
+    ])
         ->assertRedirect(route('student.dashboard'))
         ->assertSessionHas('error');
 
@@ -145,11 +149,15 @@ test('a pending registration cannot borrow until a librarian verifies it', funct
     // Reload the user so the cached student relation reflects the approval.
     $user->refresh()->load('student');
 
-    $this->actingAs($user)->post('/student/borrow', ['book_id' => $book->id])
+    $this->actingAs($user)->post('/student/borrow', [
+        'book_id' => $book->id,
+        'loan_length' => '14',
+        'pickup_at' => now()->toDateString(),
+    ])
         ->assertRedirect(route('student.dashboard'))
         ->assertSessionHasNoErrors();
 
-    expect(\App\Models\Transaction::where('book_id', $book->id)->count())->toBe(1);
+    expect(\App\Models\Reservation::where('book_id', $book->id)->count())->toBe(1);
 });
 
 test('changing identity details reopens verification for a self-registered reader', function () {

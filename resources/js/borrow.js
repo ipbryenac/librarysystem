@@ -1,10 +1,11 @@
 /**
- * Parchment borrow dialog.
+ * Parchment reservation dialog.
  *
  * Any element with [data-borrow-trigger] opens the shared <x-borrow-dialog>
  * sheet, pre-filled with that book. The reader picks a 7 / 14 / 21-day loan or
- * a custom 1–90 day stay; the backend (Student\DashboardController@borrowBook)
- * validates the choice and stamps the due date.
+ * a custom 1–90 day stay, plus a pickup date/time; the backend
+ * (Student\DashboardController@requestBorrow) validates the choice and
+ * creates a pending reservation.
  *
  * Used by the student portal and the 3D catalog detail panel, so it lives in
  * a standalone module imported from both app.js and the catalog entry.
@@ -22,6 +23,8 @@ function initBorrowDialog() {
     const customWrap = dialog.querySelector('[data-borrow-custom]');
     const customInput = form.querySelector('input[name="custom_days"]');
     const dueEl = dialog.querySelector('[data-borrow-due]');
+    const pickupDateInput = form.querySelector('input[name="pickup_at"]');
+    const pickupTimeInput = form.querySelector('input[name="pickup_time"]');
     const radios = [...form.querySelectorAll('input[name="loan_length"]')];
 
     let lastFocused = null;
@@ -42,7 +45,17 @@ function initBorrowDialog() {
         return Number.isFinite(n) && n >= 1 && n <= 90 ? n : null;
     }
 
-    function updateDue(date) {
+    // The due-date preview is anchored on the planned pickup date
+    // (pickup + loan length). The binding due date is only stamped at
+    // desk checkout — actual checkout date + loan length — so this is
+    // labelled as an estimate in the dialog.
+    function pickupBaseDate() {
+        const value = pickupDateInput?.value ?? '';
+        const parsed = value ? new Date(`${value}T12:00:00`) : null;
+        return parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date();
+    }
+
+    function updateDue() {
         const days = daysForSelection();
         if (!dueEl) return;
 
@@ -51,7 +64,7 @@ function initBorrowDialog() {
             return;
         }
 
-        const due = new Date((date ?? Date.now()) + days * 24 * 60 * 60 * 1000);
+        const due = new Date(pickupBaseDate().getTime() + days * 24 * 60 * 60 * 1000);
         dueEl.textContent = due.toLocaleDateString(undefined, {
             weekday: 'short',
             month: 'short',
@@ -76,6 +89,16 @@ function initBorrowDialog() {
         updateDue();
     }
 
+    function setDefaultPickupDate() {
+        if (pickupDateInput && !pickupDateInput.value) {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            pickupDateInput.value = `${yyyy}-${mm}-${dd}`;
+        }
+    }
+
     function open(trigger) {
         lastFocused = document.activeElement;
 
@@ -83,6 +106,7 @@ function initBorrowDialog() {
         if (bookInput) bookInput.value = trigger.dataset.bookId ?? '';
         if (titleEl) titleEl.textContent = trigger.dataset.bookTitle || 'this book';
 
+        setDefaultPickupDate();
         syncCustomField();
         dialog.hidden = false;
         document.body.style.overflow = 'hidden';
@@ -123,6 +147,8 @@ function initBorrowDialog() {
 
     radios.forEach((radio) => radio.addEventListener('change', syncCustomField));
     customInput?.addEventListener('input', () => updateDue());
+    pickupDateInput?.addEventListener('input', () => updateDue());
+    pickupDateInput?.addEventListener('change', () => updateDue());
 
     // Keep focus inside the sheet while it is open.
     dialog.addEventListener('keydown', (event) => {

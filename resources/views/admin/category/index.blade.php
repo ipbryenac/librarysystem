@@ -63,7 +63,7 @@ Category | Index
                                             <x-icon name="pencil" class="h-4 w-4" />
                                         </a>
 
-                                        <form action="{{ route('category.destroy', $category->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this category?');">
+                                        <form action="{{ route('category.destroy', $category->id) }}" method="POST" data-confirm="Are you sure you want to delete this category?" data-confirm-ok="Delete">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-icon" title="Delete Category" aria-label="Delete {{ $category->name }}">

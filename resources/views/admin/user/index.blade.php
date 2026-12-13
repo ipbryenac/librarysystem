@@ -100,7 +100,7 @@ Users | Index
                                             <x-icon name="pencil" class="h-4 w-4" />
                                         </a>
                                         @if ($user->role !== 'admin')
-                                            <form action="{{ route('user.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                            <form action="{{ route('user.destroy', $user->id) }}" method="POST" data-confirm="Are you sure you want to delete this user?" data-confirm-ok="Delete">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-danger btn-icon" title="Delete User" aria-label="Delete {{ $user->firstname }} {{ $user->lastname }}">

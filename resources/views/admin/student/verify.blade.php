@@ -137,7 +137,7 @@ Students | Verification
 
                     <div class="flex flex-wrap items-center justify-end gap-2">
                         <button type="submit" name="decision" value="rejected" class="btn btn-danger"
-                            onclick="return confirm('Reject this registration?');">
+                            data-confirm="Reject this registration?" data-confirm-ok="Reject">
                             <x-icon name="close" class="h-4 w-4" />
                             Reject
                         </button>

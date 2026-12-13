@@ -49,6 +49,17 @@ class Student extends Model
         return $this->hasMany(Transaction::class);
     }
 
+    // relationship with Reservation
+    public function reservations()
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
+    public function pendingReservations()
+    {
+        return $this->hasMany(Reservation::class)->where('status', 'pending');
+    }
+
     public function hasRegistrationDocument(): bool
     {
         return filled($this->document_path);

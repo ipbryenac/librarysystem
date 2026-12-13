@@ -67,6 +67,17 @@ Library | Dashboard
         </a>
     @endif
 
+    @if($pendingReservations > 0)
+        <a href="{{ route('reservation.index') }}" class="alert alert-warning transition hover:brightness-[0.99]">
+            <x-icon name="clock" class="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+                <strong>{{ $pendingReservations }}</strong>
+                {{ Str::plural('reservation request', $pendingReservations) }} awaiting pickup at the desk.
+            </span>
+            <span class="ml-auto hidden text-[11px] font-semibold uppercase tracking-wider sm:inline">Verify &rarr;</span>
+        </a>
+    @endif
+
     {{-- Stats + category donut -------------------------------------- --}}
     <div class="grid gap-6 xl:grid-cols-3">
         <div class="grid gap-4 sm:grid-cols-2 xl:col-span-2 xl:grid-cols-3">

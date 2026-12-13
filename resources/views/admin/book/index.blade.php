@@ -90,7 +90,7 @@ Book | Index
                                             <x-icon name="pencil" class="h-4 w-4" />
                                         </a>
 
-                                        <form action="{{ route('book.destroy', $book->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to archive this book?');">
+                                        <form action="{{ route('book.destroy', $book->id) }}" method="POST" data-confirm="Are you sure you want to archive this book?" data-confirm-ok="Archive book">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-danger btn-icon" title="Archive Book" aria-label="Archive {{ $book->name }}">

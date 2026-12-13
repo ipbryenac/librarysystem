@@ -82,10 +82,10 @@ class TransactionController extends Controller
                 }
 
                 Transaction::create([
-                    'txn_no' => 'TXN-' . strtoupper(Str::random(8)),
+                    'txn_no' => 'TXN-'.strtoupper(Str::random(8)),
                     'student_id' => $validated['student_id'],
                     'book_id' => $validated['book_id'],
-                    'by' => 'admin: ' . Auth::user()->name,
+                    'by' => 'admin: '.Auth::user()->name,
                     'date_added' => now(),
                     'date_borrowed' => now(),
                     'due_date' => $validated['due_date'] ?? now()->addDays(14)->toDateString(),
@@ -94,7 +94,7 @@ class TransactionController extends Controller
         } catch (\RuntimeException $e) {
             return redirect()->back()->with('error', $e->getMessage())->withInput();
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Failed to add transaction: ' . $e->getMessage())->withInput();
+            return redirect()->back()->with('error', 'Failed to add transaction: '.$e->getMessage())->withInput();
         }
 
         return redirect()->route('transaction.index')->with('success', 'Transaction Added Successfully');
@@ -110,7 +110,13 @@ class TransactionController extends Controller
             'return_date' => now(),
         ]);
 
-        return redirect()->route('transaction.index')->with('success', "Transaction {$transaction->txn_no} marked as returned.");
+        $message = "Transaction {$transaction->txn_no} marked as returned.";
+
+        if ($transaction->fineAmount() > 0) {
+            $message .= ' Overdue fine: '.$transaction->formattedFine().' ('.$transaction->overdueDays().' '.Str::plural('day', $transaction->overdueDays()).' overdue).';
+        }
+
+        return redirect()->route('transaction.index')->with('success', $message);
     }
 
     public function edit(Transaction $transaction)
@@ -167,7 +173,7 @@ class TransactionController extends Controller
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage())->withInput();
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to update transaction: ' . $e->getMessage())->withInput();
+            return back()->with('error', 'Failed to update transaction: '.$e->getMessage())->withInput();
         }
     }
 

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\UserController;
@@ -31,6 +32,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('student/{student}/document', [StudentController::class, 'document'])->name('student.document');
     Route::post('student/{student}/verification', [StudentController::class, 'verify'])->name('student.verify');
     Route::resource('student', StudentController::class);
+
+    // Reservations (Circulation)
+    Route::resource('reservation', ReservationController::class)->except(['create', 'store', 'show', 'edit', 'update', 'destroy']);
+    Route::delete('reservation/{reservation}', [ReservationController::class, 'cancel'])->name('reservation.cancel');
+    Route::get('reservation/verify/{token}', [ReservationController::class, 'verify'])->name('reservation.verify');
+    Route::post('reservation/verify/{token}', [ReservationController::class, 'fulfill'])->name('reservation.fulfill');
+    Route::get('reservation/{reservation}/receipt', [ReservationController::class, 'receipt'])->name('reservation.receipt');
+
     Route::post('transaction/{transaction}/return', [TransactionController::class, 'returnBook'])->name('transaction.return');
     Route::resource('transaction', TransactionController::class);
 });
@@ -38,6 +47,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 // Student routes
 Route::middleware(['auth', 'student'])->prefix('student')->group(function () {
     Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('student.dashboard');
+    Route::post('/reservation', [StudentDashboardController::class, 'requestBorrow'])->name('student.reservation.store');
+    Route::get('/reservation/{reservation}/slip', [StudentDashboardController::class, 'claimSlip'])->name('student.reservation.slip');
+    Route::get('/reservation/{reservation}/receipt', [StudentDashboardController::class, 'reservationReceipt'])->name('student.reservation.receipt');
+    Route::delete('/reservation/{reservation}', [StudentDashboardController::class, 'cancelReservation'])->name('student.reservation.cancel');
+    // Legacy borrow route (now creates a reservation)
     Route::post('/borrow', [StudentDashboardController::class, 'borrowBook'])->name('student.borrow');
 });
 
@@ -49,4 +63,4 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

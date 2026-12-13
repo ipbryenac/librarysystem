@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Reservation;
 use App\Models\Student;
 use App\Models\Transaction;
 use Carbon\Carbon;
@@ -23,6 +24,12 @@ class AdminDashboardController extends Controller
             ->sum(fn (Book $book) => $book->availableCopies());
         $totalStudents = Student::count();
         $pendingVerifications = Student::where('verification_status', 'pending')->count();
+
+        // Sweep stale holds first so the count only shows actionable requests.
+        Reservation::where('status', 'pending')
+            ->where('expires_at', '<', now())
+            ->update(['status' => 'expired']);
+        $pendingReservations = Reservation::where('status', 'pending')->count();
         $totalCategories = Category::count();
         $activeLoans = Transaction::whereNull('return_date')->count();
         $overdueLoans = Transaction::whereNull('return_date')
@@ -77,6 +84,7 @@ class AdminDashboardController extends Controller
             'availableBooks',
             'totalStudents',
             'pendingVerifications',
+            'pendingReservations',
             'totalCategories',
             'activeLoans',
             'overdueLoans',

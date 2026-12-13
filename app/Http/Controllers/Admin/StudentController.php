@@ -206,6 +206,11 @@ class StudentController extends Controller
                 ->with('error', 'Student has transaction records and cannot be deleted.');
         }
 
+        if ($student->reservations()->exists()) {
+            return redirect()->route('student.index')
+                ->with('error', 'Student has reservation requests and cannot be deleted.');
+        }
+
         try {
             DB::transaction(function () use ($student) {
                 $user = $student->user;

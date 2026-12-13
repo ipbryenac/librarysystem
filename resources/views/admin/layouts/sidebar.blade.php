@@ -55,6 +55,12 @@
 
         <p class="side-label">Circulation</p>
 
+        <a href="{{ route('reservation.index') }}"
+            class="side-link {{ request()->routeIs('reservation.*') ? 'side-link-active' : '' }}">
+            <x-icon name="clock" />
+            <span>Reservations</span>
+        </a>
+
         <a href="{{ route('student.index') }}"
             class="side-link {{ request()->routeIs('student.*') ? 'side-link-active' : '' }}">
             <x-icon name="users" />

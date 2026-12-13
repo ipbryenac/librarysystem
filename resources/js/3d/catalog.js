@@ -170,11 +170,28 @@ function initCatalogScene(canvas, data) {
     const bookGeo = new THREE.BoxGeometry(1, 1, 1);
     const dotGeo = new THREE.SphereGeometry(0.05, 12, 12);
     const dotMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const reservedDotMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
     const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c5a3a, roughness: 0.7, metalness: 0.05 });
     const woodDarkMat = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.75 });
 
     const bookGroups = [];    // one THREE.Group per book (box + optional dot)
     const pickableMeshes = []; // meshes used for raycast picking
+
+    /**
+     * Shelf state for a book, from the server payload counts:
+     *  - 'loan'     every copy is physically checked out
+     *  - 'reserved' copies remain (or would remain) but all are held by
+     *               pending requests awaiting pickup — not yet on loan
+     *  - 'available'/'mine' at least one copy can still be requested
+     */
+    function shelfState(book) {
+        const copies = book.copies ?? 1;
+        const activeLoans = book.activeLoans ?? 0;
+        if (book.hasMyHold) return 'mine';
+        if ((book.availableForReservation ?? (book.available ? 1 : 0)) > 0) return 'available';
+        if (activeLoans >= copies) return 'loan';
+        return 'reserved';
+    }
 
     /** Deterministic box per book (size + colour from its title). */
     function makeBookMesh(book) {
@@ -185,10 +202,14 @@ function initCatalogScene(canvas, data) {
         const hue = (hashString(book.title) % 360) / 360;
         const jitter = (hashString(book.title + ':shade') % 100) / 100;
 
+        const state = shelfState(book);
+
         const material = new THREE.MeshStandardMaterial({
-            color: book.available
+            // Only fully checked-out titles are greyed out; a reserved copy
+            // is still physically on the shelf, so it keeps its colour.
+            color: state !== 'loan'
                 ? new THREE.Color().setHSL(hue, 0.42 + jitter * 0.28, 0.4 + jitter * 0.16)
-                : new THREE.Color().setHSL(hue, 0.1, 0.32), // borrowed: greyed-out
+                : new THREE.Color().setHSL(hue, 0.1, 0.32), // on loan: greyed-out
             roughness: 0.55,
             metalness: 0.05,
         });
@@ -202,8 +223,8 @@ function initCatalogScene(canvas, data) {
         group.add(box);
         group.userData.book = book;
 
-        if (!book.available) {
-            const dot = new THREE.Mesh(dotGeo, dotMat);
+        if (state === 'loan' || state === 'reserved') {
+            const dot = new THREE.Mesh(dotGeo, state === 'loan' ? dotMat : reservedDotMat);
             dot.position.y = h / 2 + 0.09;
             dot.userData.isDot = true;
             dot.userData.group = group; // clicking the dot behaves like clicking the book
@@ -491,8 +512,20 @@ function initCatalogScene(canvas, data) {
         const sub = document.createElement('div');
         sub.className = 'text-xs text-parchment-200/60';
         const copies = book.copies ?? 1;
-        const availableCopies = book.availableCopies ?? (book.available ? 1 : 0);
-        sub.textContent = `${book.author} · ${book.available ? `${availableCopies} of ${copies} on shelf` : 'all copies on loan'}`;
+        const availableForRequest = book.availableForReservation ?? (book.available ? 1 : 0);
+        const state = shelfState(book);
+        let statusText;
+        if (state === 'mine') {
+            statusText = 'your request is pending';
+        } else if (state === 'loan') {
+            statusText = 'all copies on loan';
+        } else if (state === 'reserved') {
+            const holds = book.pendingHolds ?? 1;
+            statusText = `${holds} ${holds === 1 ? 'copy' : 'copies'} reserved — awaiting pickup`;
+        } else {
+            statusText = `${availableForRequest} of ${copies} on shelf`;
+        }
+        sub.textContent = `${book.author} · ${statusText}`;
         tooltip.append(title, sub);
         tooltip.classList.remove('hidden');
         tooltip.style.left = `${Math.min(event.clientX + 16, window.innerWidth - 260)}px`;
@@ -511,32 +544,65 @@ function initCatalogScene(canvas, data) {
         set('detail-isbn', `ISBN: ${book.isbn}`);
         set('detail-category', book.category);
 
+        const state = shelfState(book);
+
         const badge = document.getElementById('detail-badge');
         if (badge) {
-            badge.textContent = book.available ? 'Available' : 'On loan';
-            badge.className = book.available
-                ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-moss-500/20 text-moss-400 border border-moss-500/30'
-                : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-burgundy-500/20 text-burgundy-400 border border-burgundy-500/30';
+            if (state === 'mine') {
+                badge.textContent = 'Your request pending';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-brass-500/20 text-brass-400 border border-brass-500/30';
+            } else if (state === 'available') {
+                badge.textContent = 'Available';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-moss-500/20 text-moss-400 border border-moss-500/30';
+            } else if (state === 'reserved') {
+                badge.textContent = 'Reserved';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30';
+            } else {
+                badge.textContent = 'On loan';
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-burgundy-500/20 text-burgundy-400 border border-burgundy-500/30';
+            }
         }
 
         const copies = book.copies ?? 1;
-        const availableCopies = book.availableCopies ?? (book.available ? 1 : 0);
-        set('detail-copies', `${availableCopies} of ${copies} on the shelf`);
+        const activeLoans = book.activeLoans ?? 0;
+        const pendingHolds = book.pendingHolds ?? 0;
+        const availableForReservation = book.availableForReservation ?? (book.available ? 1 : 0);
+        set('detail-copies', `${availableForReservation} of ${copies} available`);
 
         const note = document.getElementById('detail-note');
         if (note) {
-            note.textContent = book.available
-                ? `This title has ${availableCopies} of ${copies} ${copies === 1 ? 'copy' : 'copies'} ready to borrow today.`
-                : `All ${copies} ${copies === 1 ? 'copy is' : 'copies are'} currently checked out.`;
+            const copyWord = (n) => (n === 1 ? 'copy' : 'copies');
+            if (state === 'mine') {
+                note.textContent = `You have a pending request for this book. Check your claim slip.`;
+            } else if (state === 'available') {
+                note.textContent = `This title has ${availableForReservation} of ${copies} ${copyWord(copies)} ready to request today.`;
+            } else if (state === 'reserved') {
+                note.textContent = activeLoans > 0
+                    ? `${activeLoans} of ${copies} ${copyWord(copies)} on loan and ${pendingHolds} reserved awaiting pickup.`
+                    : `${pendingHolds} ${copyWord(pendingHolds)} reserved and awaiting pickup at the desk — not yet checked out.`;
+            } else {
+                note.textContent = pendingHolds > 0
+                    ? `All ${copies} ${copyWord(copies)} are out: ${activeLoans} on loan and ${pendingHolds} reserved awaiting pickup.`
+                    : `All ${copies} ${copies === 1 ? 'copy is' : 'copies are'} currently checked out.`;
+            }
         }
 
         // Students get a self-service borrow action on the panel; it only
-        // appears for books that are actually on the shelf.
+        // appears for books that are actually on the shelf and not already held by them.
         const borrowBtn = document.getElementById('detail-borrow');
         if (borrowBtn) {
             borrowBtn.dataset.bookId = book.id;
             borrowBtn.dataset.bookTitle = book.title;
-            borrowBtn.classList.toggle('hidden', !book.available);
+            borrowBtn.classList.toggle('hidden', !book.available || book.hasMyHold);
+        }
+
+        const slipBtn = document.getElementById('detail-slip');
+        if (slipBtn) {
+            const showSlip = book.hasMyHold && book.myReservationId;
+            slipBtn.classList.toggle('hidden', !showSlip);
+            if (showSlip) {
+                slipBtn.href = `/student/reservation/${book.myReservationId}/slip`;
+            }
         }
 
         panel.classList.remove('translate-x-full');

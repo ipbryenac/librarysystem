@@ -11,6 +11,7 @@ class Book extends Model
     use HasFactory, SoftDeletes;
 
     const CREATED_AT = 'date_added';
+
     const UPDATED_AT = 'updated_at';
 
     protected $fillable = [
@@ -22,12 +23,14 @@ class Book extends Model
         'is_active',
         'updated_at',
     ];
+
     // Relationship with Category
     public function category()
     {
         return $this->belongsTo(Category::class);
     }
-    //with Transaction
+
+    // with Transaction
     public function transactions()
     {
         return $this->hasMany(Transaction::class, 'book_id');
@@ -71,5 +74,54 @@ class Book extends Model
     public function isAvailableForBorrowing(): bool
     {
         return (bool) $this->is_active && $this->availableCopies() > 0;
+    }
+
+    public function reservations()
+    {
+        return $this->hasMany(Reservation::class, 'book_id');
+    }
+
+    public function pendingReservations()
+    {
+        return $this->hasMany(Reservation::class, 'book_id')
+            ->where('status', 'pending')
+            ->where('expires_at', '>', now());
+    }
+
+    /**
+     * Number of copies currently held by pending reservations.
+     */
+    public function pendingHoldsCount(): int
+    {
+        if (array_key_exists('pending_reservations_count', $this->attributes)) {
+            return (int) $this->attributes['pending_reservations_count'];
+        }
+
+        return (int) $this->pendingReservations()->count();
+    }
+
+    /**
+     * Copies available for new reservations (physical copies minus active loans minus pending holds).
+     * Never negative.
+     */
+    public function availableForReservation(): int
+    {
+        return max(0, $this->availableCopies() - $this->pendingHoldsCount());
+    }
+
+    /**
+     * True when at least one copy can be reserved.
+     */
+    public function isAvailableForReservation(): bool
+    {
+        return (bool) $this->is_active && $this->availableForReservation() > 0;
+    }
+
+    /**
+     * True when the title has pending reservations by the given student.
+     */
+    public function hasPendingReservationBy(int $studentId): bool
+    {
+        return $this->pendingReservations()->where('student_id', $studentId)->exists();
     }
 }

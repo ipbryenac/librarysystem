@@ -2,7 +2,7 @@
 
 @if (auth()->check() && auth()->user()->isStudent())
     {{--
-        Vintage borrow dialog — a loose parchment leaf that replaces the
+        Vintage reservation dialog — a loose parchment leaf that replaces the
         browser's grey confirm() box. Opened by any element carrying
         data-borrow-trigger + data-book-id/data-book-title; behaviour lives in
         resources/js/borrow.js (loaded with app.js and the 3D catalog).
@@ -12,14 +12,14 @@
             <button type="button" class="dialog-close" data-borrow-close aria-label="Close">&times;</button>
 
             <p class="dialog-kicker">Borrowing Desk</p>
-            <h2 id="borrow-dialog-title">Borrow this book</h2>
+            <h2 id="borrow-dialog-title">Request to Borrow</h2>
             <p class="dialog-lede">
-                &ldquo;<span data-borrow-book-title>this book</span>&rdquo; is on the shelf and ready for you.
+                &ldquo;<span data-borrow-book-title>this book</span>&rdquo; is available. Choose a loan length and when you can pick it up.
             </p>
 
             <div class="dialog-rule" aria-hidden="true"></div>
 
-            <form method="POST" action="{{ $action ?? route('student.borrow') }}" data-borrow-form>
+            <form method="POST" action="{{ $action ?? route('student.reservation.store') }}" data-borrow-form>
                 @csrf
                 <input type="hidden" name="book_id" value="">
 
@@ -71,14 +71,41 @@
                     </div>
                 </fieldset>
 
-                <p class="dialog-due">
+                <fieldset class="mt-4">
+                    <legend class="mb-2 text-sm font-semibold text-[#5a3d1e]">
+                        When can you pick it up?
+                    </legend>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="borrow-pickup-date" class="label">Date <span class="text-burgundy-500">*</span></label>
+                            <input type="date" id="borrow-pickup-date" name="pickup_at"
+                                min="{{ now()->toDateString() }}"
+                                class="input w-full"
+                                required>
+                        </div>
+                        <div>
+                            <label for="borrow-pickup-time" class="label">Time (optional)</label>
+                            <input type="time" id="borrow-pickup-time" name="pickup_time"
+                                class="input w-full"
+                                min="08:00" max="17:00" step="900">
+                        </div>
+                    </div>
+                    <p class="mt-1 text-xs text-[#8a6a3e]">
+                        The book will be held for 48 hours after your chosen pickup date.
+                    </p>
+                </fieldset>
+
+                <p class="dialog-due mt-4">
                     Due back on <strong data-borrow-due>&mdash;</strong>
+                </p>
+                <p class="mt-1 text-xs text-[#8a6a3e]">
+                    Estimated from your pickup date &mdash; the loan period starts when the librarian checks the book out at the desk.
                 </p>
 
                 <div class="mt-5 flex items-center justify-between gap-3">
                     <button type="button" class="btn-cancel" data-borrow-close>Never mind</button>
                     <button type="submit" class="btn-submit">
-                        Borrow Book
+                        Request Book
                     </button>
                 </div>
             </form>

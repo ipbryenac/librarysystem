@@ -145,6 +145,15 @@
                     </svg>
                     Borrow this book
                 </button>
+                <a id="detail-slip" href="#"
+                    class="hidden inline-flex w-full items-center justify-center gap-2 rounded-md bg-brass-600 px-4 py-2 text-sm font-medium text-parchment-50 transition hover:bg-brass-500">
+                    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+                    </svg>
+                    View your claim slip
+                </a>
                 <a href="{{ route('student.dashboard') }}"
                     class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-parchment-200 transition hover:bg-white/10">
                     My borrow history
@@ -213,12 +222,16 @@
                                 <td class="px-4 py-3 text-parchment-200/70">{{ $book['author'] }}</td>
                                 <td class="px-4 py-3 text-parchment-200/70">{{ $book['isbn'] }}</td>
                                 <td class="px-4 py-3 text-parchment-200/70">{{ $book['category'] }}</td>
-                                <td class="px-4 py-3 text-parchment-200/70">{{ $book['availableCopies'] }} of {{ $book['copies'] }}</td>
+                                <td class="px-4 py-3 text-parchment-200/70">{{ ($book['availableForReservation'] ?? $book['availableCopies']) }} of {{ $book['copies'] }} avail.</td>
                                 <td class="px-4 py-3">
-                                    @if ($book['available'])
+                                    @if (($book['hasMyHold'] ?? false))
+                                        <span class="rounded-full bg-brass-500/15 px-2 py-0.5 text-xs font-medium text-brass-400">Your request pending</span>
+                                    @elseif ($book['available'])
                                         <span class="rounded-full bg-moss-500/15 px-2 py-0.5 text-xs font-medium text-moss-400">Available</span>
-                                    @else
+                                    @elseif (($book['activeLoans'] ?? 0) >= ($book['copies'] ?? 1))
                                         <span class="rounded-full bg-burgundy-500/15 px-2 py-0.5 text-xs font-medium text-burgundy-400">On loan</span>
+                                    @else
+                                        <span class="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-400">Reserved</span>
                                     @endif
                                 </td>
                             </tr>

@@ -11,7 +11,7 @@ function copiesStudent(string $prefix): array
     $user = User::factory()->student()->create();
     $student = Student::create([
         'user_id' => $user->id,
-        'student_id' => $prefix . $user->student_id,
+        'student_id' => $prefix.$user->student_id,
         'firstname' => $user->firstname,
         'lastname' => $user->lastname,
         'email' => $user->email,
@@ -39,7 +39,7 @@ function copiesBook(string $name, string $isbn, int $copies = 1): Book
 function copiesLoan(Book $book, Student $student): Transaction
 {
     return Transaction::create([
-        'txn_no' => 'TXN-' . strtoupper(substr(uniqid(), -8)),
+        'txn_no' => 'TXN-'.strtoupper(substr(uniqid(), -8)),
         'student_id' => $student->id,
         'book_id' => $book->id,
         'by' => 'admin: Tester',
@@ -79,29 +79,42 @@ test('students can borrow every copy of a title, and only then is it unavailable
     [$readerB, $studentB] = copiesStudent('R2-');
 
     $book = copiesBook('The Left Hand of Darkness', 'ISBN-COPY-TLHOD', 2);
+    $pickupDate = now()->toDateString();
 
-    $this->actingAs($readerA)->post('/student/borrow', ['book_id' => $book->id])
+    $this->actingAs($readerA)->post('/student/borrow', [
+        'book_id' => $book->id,
+        'loan_length' => '14',
+        'pickup_at' => $pickupDate,
+    ])
         ->assertRedirect(route('student.dashboard'))
         ->assertSessionHas('success');
 
     // One copy is still on the shelf; the student view says so honestly.
     $this->actingAs($readerA)->get('/student/dashboard')
         ->assertOk()
-        ->assertSee('1 of 2 available');
+        ->assertSee('Your request pending');
 
-    $this->actingAs($readerB)->post('/student/borrow', ['book_id' => $book->id])
+    $this->actingAs($readerB)->post('/student/borrow', [
+        'book_id' => $book->id,
+        'loan_length' => '14',
+        'pickup_at' => $pickupDate,
+    ])
         ->assertRedirect(route('student.dashboard'))
         ->assertSessionHas('success');
 
-    expect(Transaction::where('book_id', $book->id)->whereNull('return_date')->count())->toBe(2);
+    expect(\App\Models\Reservation::where('book_id', $book->id)->where('status', 'pending')->count())->toBe(2);
 
     // A third reader is now turned away.
     [$readerC] = copiesStudent('R3-');
-    $this->actingAs($readerC)->post('/student/borrow', ['book_id' => $book->id])
+    $this->actingAs($readerC)->post('/student/borrow', [
+        'book_id' => $book->id,
+        'loan_length' => '14',
+        'pickup_at' => $pickupDate,
+    ])
         ->assertRedirect(route('student.dashboard'))
         ->assertSessionHas('error');
 
-    expect(Transaction::where('book_id', $book->id)->count())->toBe(2);
+    expect(\App\Models\Reservation::where('book_id', $book->id)->count())->toBe(2);
 });
 
 test('admin book forms store the number of copies and the 3d catalog exposes shelf counts', function () {

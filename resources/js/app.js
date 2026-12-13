@@ -3,6 +3,9 @@ import Alpine from 'alpinejs';
 // Parchment borrow dialog (student portal + 3D catalog).
 import './borrow';
 
+// Parchment confirmation dialog (replaces native confirm() boxes).
+import './parchment-confirm';
+
 // Camera / upload scanner for the registration document.
 import './document-scanner';
 

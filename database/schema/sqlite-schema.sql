@@ -144,6 +144,42 @@ CREATE TABLE "students"(
 );
 CREATE UNIQUE INDEX "students_email_unique" on "students"("email");
 CREATE UNIQUE INDEX "students_student_id_unique" on "students"("student_id");
+CREATE TABLE "reservations"(
+  "id" integer primary key autoincrement not null,
+  "res_no" varchar not null,
+  "student_id" integer not null,
+  "book_id" integer not null,
+  "loan_length" integer not null,
+  "custom_days" integer,
+  "pickup_at" datetime not null,
+  "qr_token" varchar not null,
+  "status" varchar check("status" in('pending', 'completed', 'cancelled', 'expired')) not null default 'pending',
+  "completed_by" integer,
+  "completed_transaction_id" integer,
+  "expires_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("student_id") references "students"("id") on delete cascade,
+  foreign key("book_id") references "books"("id") on delete cascade,
+  foreign key("completed_by") references "users"("id") on delete set null,
+  foreign key("completed_transaction_id") references "transaction"("id") on delete set null
+);
+CREATE INDEX "reservations_student_id_status_index" on "reservations"(
+  "student_id",
+  "status"
+);
+CREATE INDEX "reservations_book_id_status_index" on "reservations"(
+  "book_id",
+  "status"
+);
+CREATE INDEX "reservations_status_expires_at_index" on "reservations"(
+  "status",
+  "expires_at"
+);
+CREATE UNIQUE INDEX "reservations_res_no_unique" on "reservations"("res_no");
+CREATE UNIQUE INDEX "reservations_qr_token_unique" on "reservations"(
+  "qr_token"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -167,3 +203,4 @@ INSERT INTO migrations VALUES(19,'2025_12_11_000001_make_student_id_nullable_in_
 INSERT INTO migrations VALUES(20,'2025_12_11_000002_make_course_and_year_level_nullable_in_students_table',2);
 INSERT INTO migrations VALUES(21,'2026_12_13_000000_add_copies_to_books_table',3);
 INSERT INTO migrations VALUES(22,'2026_12_13_000001_add_registration_document_to_students_table',4);
+INSERT INTO migrations VALUES(23,'2026_12_14_002638_create_reservations_table',5);

@@ -84,11 +84,16 @@ Transactions | Index
                                     @else
                                         <span class="badge badge-warning">Borrowed</span>
                                     @endif
+                                    @if($transaction->fineAmount() > 0)
+                                        <span class="mt-1 block text-xs font-semibold text-burgundy-600 dark:text-burgundy-400">
+                                            Fine {{ $transaction->formattedFine() }} ({{ $transaction->overdueDays() }} {{ Str::plural('day', $transaction->overdueDays()) }} overdue)
+                                        </span>
+                                    @endif
                                 </td>
                                 <td>
                                     <div class="flex items-center justify-end gap-1.5">
                                         @if(!$transaction->isReturned())
-                                            <form action="{{ route('transaction.return', $transaction->id) }}" method="POST" onsubmit="return confirm('Mark this book as returned?');">
+                                            <form action="{{ route('transaction.return', $transaction->id) }}" method="POST" data-confirm="Mark this book as returned?" data-confirm-ok="Mark returned">
                                                 @csrf
                                                 <button type="submit" class="btn btn-soft-success btn-sm" title="Mark as Returned">
                                                     <x-icon name="check" class="h-3.5 w-3.5" />
@@ -103,7 +108,7 @@ Transactions | Index
                                         </a>
 
                                         @if($transaction->isReturned())
-                                            <form action="{{ route('transaction.destroy', $transaction->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this transaction?');">
+                                            <form action="{{ route('transaction.destroy', $transaction->id) }}" method="POST" data-confirm="Are you sure you want to delete this transaction?" data-confirm-ok="Delete">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-danger btn-icon" title="Delete Transaction" aria-label="Delete transaction {{ $transaction->txn_no }}">
