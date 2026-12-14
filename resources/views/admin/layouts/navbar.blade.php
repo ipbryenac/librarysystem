@@ -4,7 +4,8 @@
 
         {{-- Mobile menu --}}
         <button type="button" @click="$store.ui.sidebarOpen = true"
-            class="btn btn-ghost btn-icon lg:hidden" aria-label="Open menu">
+            class="btn btn-ghost btn-icon lg:hidden" aria-label="Open menu"
+            aria-controls="admin-sidebar" :aria-expanded="$store.ui.sidebarOpen ? 'true' : 'false'">
             <x-icon name="menu" class="h-5 w-5" />
         </button>
 

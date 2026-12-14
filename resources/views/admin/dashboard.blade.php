@@ -79,8 +79,8 @@ Library | Dashboard
     @endif
 
     {{-- Stats + category donut -------------------------------------- --}}
-    <div class="grid gap-6 xl:grid-cols-3">
-        <div class="grid gap-4 sm:grid-cols-2 xl:col-span-2 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-2 xl:grid-cols-3">
             @foreach ($stats as $stat)
                 <div class="card">
                     <div class="card-body flex items-start justify-between gap-3">
@@ -152,7 +152,7 @@ Library | Dashboard
     </div>
 
     {{-- New arrivals / circulation / overdue ------------------------ --}}
-    <div class="grid gap-6 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
 
         <div class="card">
             <div class="card-header">

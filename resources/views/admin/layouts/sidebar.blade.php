@@ -3,9 +3,10 @@
     @click="$store.ui.sidebarOpen = false"
     class="fixed inset-0 z-30 bg-walnut-950/60 backdrop-blur-sm lg:hidden"></div>
 
-<aside
+<aside id="admin-sidebar"
     class="sidebar-leather fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col text-white shadow-lg transition-transform duration-300 lg:translate-x-0"
-    :class="$store.ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+    :class="$store.ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+    aria-label="Administration navigation">
 
     {{-- Brand --}}
     <div class="flex items-center gap-3 border-b border-white/10 px-5 py-5">
@@ -14,7 +15,7 @@
         </span>
         <div class="min-w-0">
             <a href="{{ route('dashboard') }}" class="block font-script text-[1.7rem] font-bold leading-none text-white">Keats'</a>
-            <p class="mt-1 truncate text-[10px] uppercase tracking-[0.28em] text-white/60">Library Collection</p>
+            <p class="mt-1 truncate text-[9px] uppercase tracking-[0.18em] text-white/60">Library Collection</p>
         </div>
         <button type="button" class="ml-auto rounded-md p-1.5 text-white hover:bg-white/10 hover:text-white lg:hidden"
             @click="$store.ui.sidebarOpen = false" aria-label="Close menu">

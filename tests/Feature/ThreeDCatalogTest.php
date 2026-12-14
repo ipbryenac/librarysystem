@@ -23,13 +23,13 @@ function makeBorrowedBook(string $title = 'The Great Gatsby'): Book
     $book = Book::create([
         'name' => $title,
         'author' => 'F. Scott Fitzgerald',
-        'isbn' => 'ISBN-' . strtoupper(substr(md5($title), 0, 10)),
+        'isbn' => 'ISBN-'.strtoupper(substr(md5($title), 0, 10)),
         'category_id' => $category->id,
         'is_active' => 1,
     ]);
 
     Transaction::create([
-        'txn_no' => 'TXN-' . strtoupper(substr(md5($title), 0, 8)),
+        'txn_no' => 'TXN-'.strtoupper(substr(md5($title), 0, 8)),
         'student_id' => $student->id,
         'book_id' => $book->id,
         'by' => 'admin: Tester',
@@ -123,6 +123,25 @@ test('welcome page shows live collection stats and 3d cta', function () {
     $authed = $this->actingAs($studentUser)->get('/');
     $authed->assertOk();
     $authed->assertSee('Explore the Collection in 3D');
+});
+
+test('the 3d catalog fallback list clears the fixed header and keeps its note inline', function () {
+    $studentUser = User::factory()->student()->create();
+
+    $html = $this->actingAs($studentUser)->get('/catalog-3d')->getContent();
+
+    // The fallback list must start below the fixed header + search bar and the
+    // WebGL note must live in the flow, not float over the heading and table.
+    $listPosition = strpos($html, 'id="fallback-list"');
+    $notePosition = strpos($html, 'id="webgl-note"');
+
+    expect($listPosition)->not->toBeFalse()
+        ->and($notePosition)->not->toBeFalse()
+        ->and($notePosition)->toBeGreaterThan($listPosition)
+        ->and($html)->toContain('pb-24 pt-32')
+        ->and($html)->toContain('id="catalog-search-wrap"')
+        ->and($html)->toContain('id="catalog-hints"')
+        ->and($html)->toContain('id="shelf-controls"');
 });
 
 test('student dashboard and admin sidebar link to the 3d catalog', function () {

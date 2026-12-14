@@ -26,7 +26,11 @@
     @endif
 </head>
 <body class="min-h-full bg-scholarly text-ink antialiased dark:bg-walnut-950 dark:text-parchment-100">
-    <div class="min-h-screen">
+    {{-- x-data here gives the sidebar drawer and backdrop an Alpine scope:
+         without it their :class / x-show bindings are never processed. --}}
+    <div class="min-h-screen" x-data
+        @keydown.escape.window="$store.ui.sidebarOpen = false"
+        x-effect="document.body.style.overflow = $store.ui.sidebarOpen ? 'hidden' : ''">
         @include('admin.layouts.sidebar')
 
         <div class="flex min-h-screen flex-col lg:pl-72">

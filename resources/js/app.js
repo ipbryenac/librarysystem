@@ -52,6 +52,17 @@ Alpine.store('ui', {
     sidebarOpen: false,
 });
 
+// If the viewport grows to the desktop breakpoint while the drawer is open,
+// close it — otherwise its body scroll lock would freeze the desktop page.
+const desktopViewport = window.matchMedia('(min-width: 1024px)');
+const closeDrawerOnDesktop = () => {
+    if (desktopViewport.matches) {
+        Alpine.store('ui').sidebarOpen = false;
+    }
+};
+desktopViewport.addEventListener('change', closeDrawerOnDesktop);
+
 window.Alpine = Alpine;
 
 Alpine.start();
+closeDrawerOnDesktop();

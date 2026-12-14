@@ -139,6 +139,13 @@
         @apply h-8 w-8 rounded-md p-0;
     }
 
+    /* Phones: comfortable 40px touch targets and no iOS focus zoom. */
+    @media (max-width: 640px) {
+        .btn-icon {
+            @apply h-10 w-10;
+        }
+    }
+
     /* Forms ---------------------------------------------------------- */
     .label {
         @apply mb-1.5 block text-sm font-medium text-walnut-700 dark:text-parchment-200;
@@ -152,6 +159,21 @@
 
     .select {
         @apply pr-8;
+    }
+
+    /* iOS Safari zooms the page when a focused field is under 16px;
+       matching that size on phones keeps the layout stable. */
+    @supports (-webkit-touch-callout: none) {
+        @media (max-width: 767px) {
+            .input,
+            .select,
+            .textarea,
+            input:not([type='checkbox']):not([type='radio']),
+            select,
+            textarea {
+                font-size: 16px;
+            }
+        }
     }
 
     .error-text {

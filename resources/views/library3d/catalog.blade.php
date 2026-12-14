@@ -93,7 +93,7 @@
     @endif
 
     {{-- Search / filter --}}
-    <div class="fixed left-1/2 top-16 z-20 w-[min(520px,92vw)] -translate-x-1/2">
+    <div id="catalog-search-wrap" class="fixed left-1/2 top-16 z-20 w-[min(520px,92vw)] -translate-x-1/2">
         <input id="catalog-search" type="search" placeholder="Search title, author, ISBN or category&hellip;"
             autocomplete="off" value="{{ request('q') }}"
             class="w-full rounded-full border border-white/15 bg-walnut-900/80 px-4 py-2 text-sm text-parchment-100 placeholder-walnut-300 backdrop-blur transition focus:outline-none focus:ring-2 focus:ring-brass-500/60">
@@ -166,7 +166,7 @@
     <x-borrow-dialog />
 
     {{-- Control hints --}}
-    <div class="pointer-events-none fixed left-1/2 z-20 -translate-x-1/2"
+    <div id="catalog-hints" class="pointer-events-none fixed left-1/2 z-20 -translate-x-1/2"
         style="bottom: calc(1rem + env(safe-area-inset-bottom));">
         <div class="hidden whitespace-nowrap rounded-full border border-white/10 bg-walnut-950/70 px-4 py-2 text-xs text-parchment-200/60 backdrop-blur sm:block">
             Drag to orbit &middot; Scroll to zoom &middot; Click a book for details
@@ -177,7 +177,7 @@
     </div>
 
     {{-- Mobile shelf sliders (one-finger swipe is also enabled in the scene) --}}
-    <div class="pointer-events-none fixed inset-x-0 z-20 flex items-center justify-between px-4 sm:hidden"
+    <div id="shelf-controls" class="pointer-events-none fixed inset-x-0 z-20 flex items-center justify-between px-4 sm:hidden"
         style="bottom: calc(4rem + env(safe-area-inset-bottom));">
         <button type="button" id="shelf-prev" aria-label="Shelves to the left"
             class="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-walnut-900/80 text-xl text-parchment-200 backdrop-blur transition active:bg-white/15">
@@ -189,20 +189,21 @@
         </button>
     </div>
 
-    {{-- Shown when the 3D scene cannot start (no WebGL / boot error) --}}
-    <div id="webgl-note" class="fixed left-1/2 top-28 z-30 hidden -translate-x-1/2 rounded-md border border-amber-400/30 bg-amber-500/15 px-4 py-2 text-xs text-amber-200">
-        Your browser could not start the 3D view &mdash; showing the catalog list instead.
-    </div>
-
     {{-- Progressive-enhancement fallback: a plain, always-readable list of the
          collection. Visible while three.js boots; kept if WebGL is unavailable. --}}
     <main id="fallback-list" class="relative z-10 h-full overflow-y-auto transition-opacity duration-500">
-        <div class="mx-auto max-w-5xl px-4 py-20 sm:px-6">
+        <div class="mx-auto max-w-5xl px-4 pb-24 pt-32 sm:px-6">
             <h1 class="mb-2 font-serif text-2xl font-semibold tracking-tight text-parchment-50">3D Library Catalog</h1>
             <p class="mb-6 text-sm text-parchment-200/60">
                 Loading the interactive 3D collection&hellip; This list remains available if your
                 browser cannot display WebGL.
             </p>
+
+            {{-- Shown when the 3D scene cannot start (no WebGL / boot error).
+                 Kept in the normal flow so it never covers the heading or list. --}}
+            <div id="webgl-note"
+                class="mb-6 hidden rounded-lg border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm leading-relaxed text-amber-100"></div>
+
             <div class="overflow-x-auto rounded-lg border border-white/10">
                 <table class="min-w-full divide-y divide-white/10 text-sm">
                     <thead class="bg-white/5 text-left text-xs uppercase tracking-wider text-parchment-200/60">

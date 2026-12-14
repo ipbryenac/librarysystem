@@ -44,6 +44,12 @@ function showFallbackNote(message) {
     if (!note) return;
     note.textContent = message;
     note.classList.remove('hidden');
+
+    // The search box, shelf arrows and swipe hint only drive the 3D scene;
+    // in list-fallback mode they would be dead controls covering the list.
+    ['catalog-search-wrap', 'catalog-hints', 'shelf-controls'].forEach((id) => {
+        document.getElementById(id)?.classList.add('hidden');
+    });
 }
 
 if (canvas) {
