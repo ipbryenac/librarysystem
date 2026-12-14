@@ -334,6 +334,39 @@ test('overdue fines accrue per day at the daily rate and are reported on return'
     expect(session('success'))->toContain('Overdue fine: ₱30.00');
 });
 
+test('a loan is only overdue the day after its due date', function () {
+    [, $student] = resvStudent('C4-');
+    $book = resvBook('Due Date Boundary', 'ISBN-RESV-BOUNDARY');
+
+    $makeTxn = function (array $attrs) use ($student, $book) {
+        return Transaction::create(array_merge([
+            'txn_no' => 'TXN-'.strtoupper(Str::random(8)),
+            'student_id' => $student->id,
+            'book_id' => $book->id,
+            'by' => 'admin: Tester',
+            'date_borrowed' => now()->subDays(14),
+        ], $attrs));
+    };
+
+    // Due today: still on time all day long, no fine, "Borrowed" status.
+    $dueToday = $makeTxn(['due_date' => today()->toDateString()]);
+    expect($dueToday->isOverdue())->toBeFalse()
+        ->and($dueToday->overdueDays())->toBe(0)
+        ->and($dueToday->fineAmount())->toBe(0.0)
+        ->and($dueToday->status)->toBe('Borrowed');
+
+    // Due tomorrow: never overdue.
+    $dueTomorrow = $makeTxn(['due_date' => today()->addDay()->toDateString()]);
+    expect($dueTomorrow->isOverdue())->toBeFalse();
+
+    // Due yesterday: one day overdue at the daily rate.
+    $dueYesterday = $makeTxn(['due_date' => today()->subDay()->toDateString()]);
+    expect($dueYesterday->isOverdue())->toBeTrue()
+        ->and($dueYesterday->overdueDays())->toBe(1)
+        ->and($dueYesterday->fineAmount())->toBe(10.0)
+        ->and($dueYesterday->status)->toBe('Overdue');
+});
+
 test('due date is stamped from the actual checkout date, not the planned pickup date', function () {
     [$user] = resvStudent('E1-');
     $book = resvBook('Anchored Due Date', 'ISBN-RESV-ANCHOR');

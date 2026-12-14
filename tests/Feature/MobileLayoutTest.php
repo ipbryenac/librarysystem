@@ -21,6 +21,30 @@ test('the admin layout gives the mobile sidebar an alpine scope', function () {
         ->and($html)->toContain('x-effect="document.body.style.overflow');
 });
 
+test('the books page offers a 3d flip on every screen size', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->get('/admin/book')
+        ->assertOk()
+        ->assertSee(route('catalog3d'), false)
+        ->assertSee('Flip to 3D')
+        ->assertSee('3D view');
+});
+
+test('app layouts opt into the page transition animation', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+
+    // Admin, Breeze (profile), guest (login) and public welcome layouts.
+    $this->actingAs($admin)->get('/admin/dashboard')->assertSee('page-enter');
+    $this->actingAs($user)->get('/profile')->assertSee('page-enter');
+
+    auth()->logout();
+
+    $this->get('/login')->assertSee('page-enter');
+    $this->get('/')->assertSee('page-enter');
+});
+
 test('the admin dashboard stat grid cannot overflow a narrow phone', function () {
     $admin = User::factory()->admin()->create();
 

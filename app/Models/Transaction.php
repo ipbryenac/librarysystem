@@ -61,7 +61,12 @@ class Transaction extends Model
 
     public function isOverdue(): bool
     {
-        return ! $this->isReturned() && $this->due_date !== null && $this->due_date->isPast();
+        // The due date is the final day of the loan: a book returned or seen
+        // on its due date is still on time; it only becomes overdue the day
+        // after (matching the `< today` filters used in the register).
+        return ! $this->isReturned()
+            && $this->due_date !== null
+            && $this->due_date->lt(today());
     }
 
     /**

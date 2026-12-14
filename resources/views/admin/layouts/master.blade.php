@@ -36,7 +36,7 @@
         <div class="flex min-h-screen flex-col lg:pl-72">
             @include('admin.layouts.navbar')
 
-            <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <main class="page-enter mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                 @include('partials.alerts')
                 @yield('contents')
             </main>

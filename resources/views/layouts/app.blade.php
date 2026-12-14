@@ -30,7 +30,7 @@
             @endisset
 
             <!-- Page Content -->
-            <main>
+            <main class="page-enter">
                 {{ $slot }}
             </main>
         </div>

@@ -15,10 +15,17 @@ Book | Index
             <h1 class="page-title">The Shelves</h1>
             <p class="page-sub">Every volume in the collection — search, filter and tend the catalog.</p>
         </div>
-        <a class="btn btn-primary" href="{{ route('book.create') }}">
-            <x-icon name="plus" class="h-4 w-4" />
-            Add New Book
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a class="btn btn-secondary" href="{{ route('catalog3d', array_filter(['q' => $search ?? null])) }}">
+                <x-icon name="flip" class="h-4 w-4" />
+                <span class="sm:hidden">3D view</span>
+                <span class="hidden sm:inline">Flip to 3D</span>
+            </a>
+            <a class="btn btn-primary" href="{{ route('book.create') }}">
+                <x-icon name="plus" class="h-4 w-4" />
+                Add New Book
+            </a>
+        </div>
     </div>
 
     <div class="card">

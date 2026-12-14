@@ -40,7 +40,7 @@
                 </a>
             </div>
 
-            <div class="parchment-sheet relative mt-8 w-full px-7 py-8 sm:max-w-md">
+            <div class="parchment-sheet page-enter relative mt-8 w-full px-7 py-8 sm:max-w-md">
                 {{ $slot }}
 
                 {{-- Wax seal --}}

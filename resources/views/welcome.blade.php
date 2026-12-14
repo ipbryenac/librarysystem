@@ -61,7 +61,7 @@
             @endif
         </header>
 
-        <main class="relative z-10 mx-auto w-full max-w-5xl px-6 py-16 text-center">
+        <main class="page-enter relative z-10 mx-auto w-full max-w-5xl px-6 py-16 text-center">
             <span class="mb-5 inline-block rounded-full border border-brass-400/30 bg-brass-500/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-brass-200">
                 Welcome to Keats' Library
             </span>
