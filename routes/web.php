@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\BookController;
+use App\Http\Controllers\Admin\BookLookupController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\StudentController;
@@ -26,6 +27,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     // Admin CRUD routes
     Route::resource('user', UserController::class);
     Route::resource('category', CategoryController::class);
+    // ISBN resolution for the Add/Edit Book forms. Declared before the
+    // resource so "book/lookup" is not captured by book/{book}.
+    Route::get('book/lookup', BookLookupController::class)->name('book.lookup')->middleware('throttle:60,1');
     Route::resource('book', BookController::class);
     // Registration document review (private file, admin only).
     Route::get('student/{student}/verification', [StudentController::class, 'verification'])->name('student.verification');

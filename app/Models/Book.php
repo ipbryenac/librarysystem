@@ -17,12 +17,26 @@ class Book extends Model
     protected $fillable = [
         'name',
         'isbn',
+        'isbn_country',
         'author',
+        'publisher',
+        'published_year',
+        'pages',
+        'language',
+        'cover_url',
         'category_id',
         'copies',
         'is_active',
         'updated_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'published_year' => 'integer',
+            'pages' => 'integer',
+        ];
+    }
 
     // Relationship with Category
     public function category()

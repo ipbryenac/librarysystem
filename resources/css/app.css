@@ -184,6 +184,27 @@
         @apply mt-1 block text-xs text-walnut-400 dark:text-walnut-300;
     }
 
+    /* ISBN lookup feedback (book forms) ------------------------------- */
+    .isbn-note {
+        @apply rounded-md border px-3 py-2 text-xs leading-relaxed;
+    }
+
+    .isbn-note-muted {
+        @apply border-parchment-300 bg-parchment-100/70 text-walnut-600 dark:border-walnut-700 dark:bg-walnut-900/60 dark:text-walnut-200;
+    }
+
+    .isbn-note-ok {
+        @apply border-emerald-300/70 bg-emerald-50 text-emerald-800 dark:border-emerald-700/50 dark:bg-emerald-950/40 dark:text-emerald-200;
+    }
+
+    .isbn-note-warn {
+        @apply border-brass-400/60 bg-brass-500/10 text-walnut-700 dark:border-brass-500/40 dark:bg-brass-500/10 dark:text-brass-200;
+    }
+
+    .isbn-note-error {
+        @apply border-burgundy-400/60 bg-burgundy-500/10 text-burgundy-700 dark:border-burgundy-500/40 dark:bg-burgundy-500/15 dark:text-burgundy-300;
+    }
+
     /* Badges ---------------------------------------------------------- */
     .badge {
         @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide;

@@ -63,7 +63,7 @@ Verify Reservation | {{ $reservation->res_no }}
                     </div>
                     <div>
                         <dt class="text-walnut-400 dark:text-walnut-300">Author / ISBN</dt>
-                        <dd>{{ $reservation->book->author }} / {{ $reservation->book->isbn }}</dd>
+                        <dd>{{ $reservation->book->author }} / {{ $reservation->book->isbn ?: 'No ISBN' }}</dd>
                     </div>
                     <div>
                         <dt class="text-walnut-400 dark:text-walnut-300">Requested Loan</dt>

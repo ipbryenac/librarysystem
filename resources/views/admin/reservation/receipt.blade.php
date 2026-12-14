@@ -75,7 +75,7 @@ Checkout Receipt | {{ $reservation->res_no }}
 
                 <div>
                     <dt class="text-walnut-400 dark:text-walnut-300">ISBN</dt>
-                    <dd class="font-mono">{{ $reservation->book->isbn }}</dd>
+                    <dd class="font-mono">{{ $reservation->book->isbn ?: 'No ISBN' }}</dd>
                 </div>
                 <div>
                     <dt class="text-walnut-400 dark:text-walnut-300">Category</dt>

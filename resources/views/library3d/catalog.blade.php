@@ -221,7 +221,7 @@
                             <tr>
                                 <td class="px-4 py-3 text-parchment-100">{{ $book['title'] }}</td>
                                 <td class="px-4 py-3 text-parchment-200/70">{{ $book['author'] }}</td>
-                                <td class="px-4 py-3 text-parchment-200/70">{{ $book['isbn'] }}</td>
+                                <td class="px-4 py-3 text-parchment-200/70">{{ $book['isbn'] ?: 'No ISBN' }}</td>
                                 <td class="px-4 py-3 text-parchment-200/70">{{ $book['category'] }}</td>
                                 <td class="px-4 py-3 text-parchment-200/70">{{ ($book['availableForReservation'] ?? $book['availableCopies']) }} of {{ $book['copies'] }} avail.</td>
                                 <td class="px-4 py-3">

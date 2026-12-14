@@ -547,7 +547,7 @@ function initCatalogScene(canvas, data) {
         selectedBook = book;
         set('detail-title', book.title);
         set('detail-author', book.author);
-        set('detail-isbn', `ISBN: ${book.isbn}`);
+        set('detail-isbn', book.isbn ? `ISBN: ${book.isbn}` : 'No ISBN');
         set('detail-category', book.category);
 
         const state = shelfState(book);
@@ -667,7 +667,7 @@ function initCatalogScene(canvas, data) {
                 q === '' ||
                 b.title.toLowerCase().includes(q) ||
                 b.author.toLowerCase().includes(q) ||
-                b.isbn.toLowerCase().includes(q) ||
+                (b.isbn || '').toLowerCase().includes(q) ||
                 b.category.toLowerCase().includes(q);
             group.visible = match;
             if (match) visible++;

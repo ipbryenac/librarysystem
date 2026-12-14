@@ -67,7 +67,7 @@ test('category crud and delete protection work', function () {
     expect(Category::find($category->id))->toBeNull();
 });
 
-test('book creation auto-generates isbn and update works', function () {
+test('book creation leaves isbn blank and update works', function () {
     $admin = User::factory()->admin()->create();
     $category = Category::create(['name' => 'Computer Science', 'is_active' => 1]);
 
@@ -78,8 +78,10 @@ test('book creation auto-generates isbn and update works', function () {
         'is_active' => 1,
     ])->assertRedirect('/admin/book');
 
+    // ISBNs are issued by national agencies, so the app never invents one.
     $book = Book::where('name', 'Clean Code')->firstOrFail();
-    expect($book->isbn)->toStartWith('ISBN-');
+    expect($book->isbn)->toBeNull()
+        ->and($book->isbn_country)->toBeNull();
 
     $this->actingAs($admin)->put("/admin/book/{$book->id}", [
         'name' => 'Clean Code (2nd Ed)',

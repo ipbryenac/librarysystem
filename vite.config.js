@@ -13,6 +13,8 @@ export default defineConfig({
                 'resources/js/3d/hero.js',
                 'resources/js/3d/catalog.js',
                 'resources/js/3d/auth-bg.js',
+                // Only loaded on the Add/Edit Book forms.
+                'resources/js/book-scan.js',
             ],
             refresh: true,
         }),

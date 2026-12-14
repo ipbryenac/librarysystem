@@ -279,7 +279,7 @@
                                     </div>
                                     <div class="mt-4 flex items-center justify-between border-t border-parchment-200/80 pt-3 text-xs text-walnut-400 dark:border-walnut-800 dark:text-walnut-300">
                                         <span>{{ $book->category->name ?? 'Uncategorized' }}</span>
-                                        <span class="font-mono">{{ $book->isbn }}</span>
+                                        <span class="font-mono">{{ $book->isbn ?: 'No ISBN' }}</span>
                                     </div>
                                     <div class="mt-3">
                                         @if($book->isBorrowed())

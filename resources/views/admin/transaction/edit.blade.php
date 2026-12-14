@@ -16,7 +16,7 @@ Library | Edit Transaction
                 <span>Edit</span>
             </div>
             <h1 class="page-title">Edit Transaction #{{ $transaction->txn_no }}</h1>
-            <p class="page-sub">Adjust the borrower, volume or due date of this loan.</p>
+            <p class="page-sub">Correct the borrower, volume, due date or loan status.</p>
         </div>
         <a href="{{ route('transaction.index') }}" class="btn btn-secondary">
             <x-icon name="arrow-left" class="h-4 w-4" />
@@ -26,7 +26,14 @@ Library | Edit Transaction
 
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title">Loan Record</h2>
+            <div>
+                <h2 class="card-title">Loan Record</h2>
+                <p class="card-subtitle">
+                    Recorded by {{ $transaction->by }} on
+                    {{ \Carbon\Carbon::parse($transaction->date_added)->format('j M Y, g:i A') }}
+                    · borrowed {{ \Carbon\Carbon::parse($transaction->date_borrowed)->format('j M Y, g:i A') }}
+                </p>
+            </div>
             @if($transaction->status === 'Returned')
                 <span class="badge badge-success">Returned</span>
             @elseif($transaction->status === 'Overdue')
@@ -37,21 +44,12 @@ Library | Edit Transaction
         </div>
 
         <div class="card-body">
-            <form method="POST" action="{{ route('transaction.update', $transaction->id) }}">
+            <form method="POST" action="{{ route('transaction.update', $transaction->id) }}"
+                x-data="{ status: @js(old('status', $transaction->isReturned() ? 'returned' : 'borrowed')) }">
                 @csrf
                 @method('PUT')
 
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <div>
-                        <label for="txn_no" class="label">Transaction Number</label>
-                        <input type="text" class="input bg-parchment-100/60 dark:bg-walnut-950/60" id="txn_no" value="{{ $transaction->txn_no }}" readonly>
-                    </div>
-
-                    <div>
-                        <label for="by" class="label">Transaction By (Admin)</label>
-                        <input type="text" class="input bg-parchment-100/60 dark:bg-walnut-950/60" id="by" value="{{ $transaction->by }}" readonly>
-                    </div>
-
                     <div>
                         <label for="student_id" class="label">Student</label>
                         <select class="select" name="student_id" id="student_id" required>
@@ -81,11 +79,6 @@ Library | Edit Transaction
                     </div>
 
                     <div>
-                        <label for="date_borrowed" class="label">Date Borrowed</label>
-                        <input type="text" class="input bg-parchment-100/60 dark:bg-walnut-950/60" id="date_borrowed" value="{{ $transaction->date_borrowed }}" readonly>
-                    </div>
-
-                    <div>
                         <label for="due_date" class="label">Due Date</label>
                         <input type="date" class="input" name="due_date" id="due_date"
                             value="{{ old('due_date', \Carbon\Carbon::parse($transaction->due_date)->format('Y-m-d')) }}" required>
@@ -93,23 +86,25 @@ Library | Edit Transaction
                     </div>
 
                     <div>
-                        <label for="date_added" class="label">Record Added</label>
-                        <input type="text" class="input bg-parchment-100/60 dark:bg-walnut-950/60" id="date_added" value="{{ $transaction->date_added }}" readonly>
+                        <label for="status" class="label">Loan Status</label>
+                        <select class="select" name="status" id="status" x-model="status" required>
+                            <option value="borrowed" {{ old('status', $transaction->isReturned() ? 'returned' : 'borrowed') === 'borrowed' ? 'selected' : '' }}>Borrowed — still out</option>
+                            <option value="returned" {{ old('status', $transaction->isReturned() ? 'returned' : 'borrowed') === 'returned' ? 'selected' : '' }}>Returned — checked back in</option>
+                        </select>
+                        <span class="field-hint">Set to Borrowed to undo an accidental return. Overdue is worked out from the due date.</span>
+                        @error('status') <span class="error-text">{{ $message }}</span> @enderror
                     </div>
 
-                    @if ($transaction->return_date)
-                        <div>
-                            <label for="return_date" class="label">Return Date</label>
-                            <input type="text" class="input bg-parchment-100/60 dark:bg-walnut-950/60" id="return_date" value="{{ $transaction->return_date }}" readonly>
-                        </div>
-                    @endif
+                    <div x-show="status === 'returned'" x-cloak>
+                        <label for="return_date" class="label">Return Date</label>
+                        <input type="date" class="input" name="return_date" id="return_date"
+                            x-bind:disabled="status !== 'returned'"
+                            value="{{ old('return_date', $transaction->return_date ? \Carbon\Carbon::parse($transaction->return_date)->format('Y-m-d') : now()->format('Y-m-d')) }}">
+                        @error('return_date') <span class="error-text">{{ $message }}</span> @enderror
+                    </div>
                 </div>
 
-                <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
-                    <a href="{{ route('transaction.index') }}" class="btn btn-secondary">
-                        <x-icon name="arrow-left" class="h-4 w-4" />
-                        Back to Transactions
-                    </a>
+                <div class="mt-8 flex justify-end">
                     <button type="submit" class="btn btn-primary">
                         <x-icon name="check" class="h-4 w-4" />
                         Save Changes

@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\Category;
+use App\Rules\IsbnCode;
+use App\Support\Isbn;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class BookController extends Controller
 {
@@ -49,22 +50,26 @@ class BookController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['isbn' => Isbn::sanitize($request->input('isbn'))]);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'isbn' => 'nullable|string|max:255|unique:books,isbn',
+            'isbn' => ['nullable', 'string', 'max:64', 'unique:books,isbn', new IsbnCode],
             'author' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             // Physical copies owned. Blank/absent keeps the 1-copy default.
             'copies' => 'nullable|integer|min:1|max:999',
             'is_active' => 'nullable|boolean',
+            'publisher' => 'nullable|string|max:255',
+            'published_year' => 'nullable|integer|min:1400|max:'.(now()->year + 1),
+            'pages' => 'nullable|integer|min:1|max:100000',
+            'language' => 'nullable|string|max:40',
+            'cover_url' => 'nullable|url|max:500',
         ]);
-
-        if (empty($validated['isbn'])) {
-            $validated['isbn'] = 'ISBN-'.strtoupper(Str::random(12));
-        }
 
         $validated['copies'] = $validated['copies'] ?? 1;
         $validated['is_active'] = $request->has('is_active') ? (int) $request->boolean('is_active') : 1;
+        $validated['isbn_country'] = Isbn::country($validated['isbn'] ?? null);
 
         Book::create($validated);
 
@@ -83,18 +88,27 @@ class BookController extends Controller
     {
         $book = Book::findOrFail($id);
 
+        $request->merge(['isbn' => Isbn::sanitize($request->input('isbn'))]);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'isbn' => 'nullable|string|max:255|unique:books,isbn,'.$id,
+            'isbn' => ['nullable', 'string', 'max:64', 'unique:books,isbn,'.$id, new IsbnCode],
             'is_active' => 'required|boolean',
             'author' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'copies' => 'nullable|integer|min:1|max:999',
+            'publisher' => 'nullable|string|max:255',
+            'published_year' => 'nullable|integer|min:1400|max:'.(now()->year + 1),
+            'pages' => 'nullable|integer|min:1|max:100000',
+            'language' => 'nullable|string|max:40',
+            'cover_url' => 'nullable|url|max:500',
         ]);
 
         if (empty($validated['isbn'])) {
             unset($validated['isbn']);
         }
+
+        $validated['isbn_country'] = Isbn::country($validated['isbn'] ?? $book->isbn);
 
         if (! isset($validated['copies'])) {
             unset($validated['copies']);

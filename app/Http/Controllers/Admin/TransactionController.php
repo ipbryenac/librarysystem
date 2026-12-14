@@ -146,11 +146,17 @@ class TransactionController extends Controller
             'student_id' => 'required|integer|exists:students,id',
             'book_id' => 'required|integer|exists:books,id',
             'due_date' => 'required|date',
+            'status' => 'required|in:borrowed,returned',
+            'return_date' => 'nullable|required_if:status,returned|date',
         ]);
 
+        $markReturned = $validated['status'] === 'returned';
+
         try {
-            DB::transaction(function () use ($transaction, $validated) {
-                if (! $transaction->isReturned() && (int) $validated['book_id'] !== (int) $transaction->book_id) {
+            DB::transaction(function () use ($transaction, $validated, $markReturned) {
+                // The loan ends up (or stays) active unless it is being marked
+                // returned, so the copy must be on the shelf.
+                if (! $markReturned) {
                     $target = Book::find($validated['book_id']);
                     $openLoans = Transaction::where('book_id', $validated['book_id'])
                         ->whereNull('return_date')
@@ -162,10 +168,20 @@ class TransactionController extends Controller
                     }
                 }
 
+                $returnDate = null;
+
+                if ($markReturned) {
+                    // Keep the time the loan was first checked in, so a date
+                    // correction does not reshuffle the register's ordering.
+                    $time = $transaction->return_date?->format('H:i:s') ?? now()->format('H:i:s');
+                    $returnDate = \Carbon\Carbon::parse($validated['return_date'])->setTimeFromTimeString($time);
+                }
+
                 $transaction->update([
                     'student_id' => $validated['student_id'],
                     'book_id' => $validated['book_id'],
                     'due_date' => $validated['due_date'],
+                    'return_date' => $returnDate,
                 ]);
             });
 

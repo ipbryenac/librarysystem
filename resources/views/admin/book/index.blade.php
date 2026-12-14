@@ -87,7 +87,7 @@ Book | Index
                                         <span class="badge badge-neutral">Not Available</span>
                                     @endif
                                 </td>
-                                <td><code class="isbn">{{ $book->isbn }}</code></td>
+                                <td><code class="isbn">{{ $book->isbn ?: 'No ISBN' }}</code></td>
                                 <td class="whitespace-nowrap text-xs text-walnut-400 dark:text-walnut-300">{{ $book->date_added }}</td>
                                 <td class="whitespace-nowrap text-xs text-walnut-400 dark:text-walnut-300">{{ $book->updated_at }}</td>
                                 <td>
