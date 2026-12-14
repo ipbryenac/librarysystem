@@ -13,9 +13,24 @@ Book | Index
                 <span>Books</span>
             </div>
             <h1 class="page-title">The Shelves</h1>
-            <p class="page-sub">Every volume in the collection — search, filter and tend the catalog.</p>
+            <p class="page-sub">{{ ($archived ?? false) ? 'Archived volumes — hidden from the catalog, kept with their history.' : 'Every volume in the collection — search, filter and tend the catalog.' }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            @if($archived ?? false)
+                <a class="btn btn-secondary" href="{{ route('book.index') }}">
+                    <x-icon name="book" class="h-4 w-4" />
+                    <span class="sm:hidden">Active</span>
+                    <span class="hidden sm:inline">Active Books</span>
+                </a>
+            @else
+                <a class="btn btn-secondary" href="{{ route('book.index', ['archived' => 1]) }}">
+                    <x-icon name="archive" class="h-4 w-4" />
+                    <span>Archived</span>
+                    @if(($archivedCount ?? 0) > 0)
+                        <span class="badge badge-neutral">{{ $archivedCount }}</span>
+                    @endif
+                </a>
+            @endif
             <a class="btn btn-secondary" href="{{ route('catalog3d', array_filter(['q' => $search ?? null])) }}">
                 <x-icon name="flip" class="h-4 w-4" />
                 <span class="sm:hidden">3D view</span>
@@ -31,11 +46,14 @@ Book | Index
     <div class="card">
         <div class="card-header">
             <div>
-                <h2 class="card-title">List of Books</h2>
-                <p class="card-subtitle">{{ $books->count() }} {{ Str::plural('volume', $books->count()) }} on display</p>
+                <h2 class="card-title">{{ ($archived ?? false) ? 'Archived Books' : 'List of Books' }}</h2>
+                <p class="card-subtitle">{{ $books->count() }} {{ Str::plural('volume', $books->count()) }} {{ ($archived ?? false) ? 'archived' : 'on display' }}</p>
             </div>
 
             <form method="GET" action="{{ route('book.index') }}" class="flex flex-wrap items-center gap-2">
+                @if($archived ?? false)
+                    <input type="hidden" name="archived" value="1">
+                @endif
                 <div class="relative">
                     <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-walnut-300 dark:text-walnut-500">
                         <x-icon name="search" class="h-4 w-4" />
@@ -45,7 +63,7 @@ Book | Index
                 <x-category-filter :categories="$categories" :selected="$categoryIds" />
                 <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
                 @if($search !== '' || !empty($categoryIds))
-                    <a href="{{ route('book.index') }}" class="btn btn-ghost btn-sm">Reset</a>
+                    <a href="{{ route('book.index', ($archived ?? false) ? ['archived' => 1] : []) }}" class="btn btn-ghost btn-sm">Reset</a>
                 @endif
             </form>
         </div>
@@ -63,7 +81,7 @@ Book | Index
                             <th scope="col">Status</th>
                             <th scope="col">ISBN</th>
                             <th scope="col">Date Added</th>
-                            <th scope="col">Updated At</th>
+                            <th scope="col">{{ ($archived ?? false) ? 'Archived At' : 'Updated At' }}</th>
                             <th scope="col" class="text-right">Action</th>
                         </tr>
                     </thead>
@@ -79,7 +97,9 @@ Book | Index
                                     <span class="text-xs text-walnut-400 dark:text-walnut-300">of {{ $book->copies }}</span>
                                 </td>
                                 <td>
-                                    @if($book->isBorrowed())
+                                    @if($archived ?? false)
+                                        <span class="badge badge-neutral">Archived</span>
+                                    @elseif($book->isBorrowed())
                                         <span class="badge badge-warning">Borrowed</span>
                                     @elseif($book->is_active)
                                         <span class="badge badge-success">Available</span>
@@ -89,9 +109,18 @@ Book | Index
                                 </td>
                                 <td><code class="isbn">{{ $book->isbn ?: 'No ISBN' }}</code></td>
                                 <td class="whitespace-nowrap text-xs text-walnut-400 dark:text-walnut-300">{{ $book->date_added }}</td>
-                                <td class="whitespace-nowrap text-xs text-walnut-400 dark:text-walnut-300">{{ $book->updated_at }}</td>
+                                <td class="whitespace-nowrap text-xs text-walnut-400 dark:text-walnut-300">{{ ($archived ?? false) ? $book->deleted_at : $book->updated_at }}</td>
                                 <td>
                                     <div class="flex items-center justify-end gap-1.5">
+                                        @if($archived ?? false)
+                                            <form action="{{ route('book.restore', $book->id) }}" method="POST" data-confirm="Restore this book to the shelves?" data-confirm-ok="Restore book">
+                                                @csrf
+                                                <button type="submit" class="btn btn-secondary btn-sm" title="Restore Book" aria-label="Restore {{ $book->name }}">
+                                                    <x-icon name="restore" class="h-4 w-4" />
+                                                    Restore
+                                                </button>
+                                            </form>
+                                        @else
                                         <a href="{{ route('book.edit', $book->id) }}"
                                             class="btn btn-secondary btn-icon" title="Edit Book" aria-label="Edit {{ $book->name }}">
                                             <x-icon name="pencil" class="h-4 w-4" />
@@ -104,6 +133,7 @@ Book | Index
                                                 <x-icon name="trash" class="h-4 w-4" />
                                             </button>
                                         </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -111,7 +141,7 @@ Book | Index
                             <tr>
                                 <td colspan="10" class="py-10 text-center text-walnut-400 dark:text-walnut-300">
                                     <x-icon name="book" class="mx-auto mb-2 h-8 w-8 opacity-40" />
-                                    No books found.
+                                    {{ ($archived ?? false) ? 'No archived books yet.' : 'No books found.' }}
                                 </td>
                             </tr>
                         @endforelse

@@ -170,6 +170,17 @@
             <path d="m9 12 2 2 4-4" />
             @break
 
+        @case('archive')
+            <rect x="3" y="4" width="18" height="5" rx="1" />
+            <path d="M5 9v11h14V9" />
+            <path d="M10 13h4" />
+            @break
+
+        @case('restore')
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+            @break
+
         @default
             <circle cx="12" cy="12" r="9" />
     @endswitch

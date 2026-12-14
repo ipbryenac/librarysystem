@@ -21,7 +21,10 @@ class BookController extends Controller
             ->values()
             ->all();
 
-        $books = Book::with('category')
+        $archived = $request->boolean('archived');
+
+        $books = ($archived ? Book::onlyTrashed() : Book::query())
+            ->with('category')
             ->withCount('activeTransactions')
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
@@ -33,12 +36,14 @@ class BookController extends Controller
             ->when($categoryIds !== [], function ($query) use ($categoryIds) {
                 $query->whereIn('category_id', $categoryIds);
             })
-            ->latest('id')
+            ->when($archived, fn ($query) => $query->latest('deleted_at'))
+            ->when(! $archived, fn ($query) => $query->latest('id'))
             ->get();
 
         $categories = Category::orderBy('name')->get();
+        $archivedCount = Book::onlyTrashed()->count();
 
-        return view('admin.book.index', compact('books', 'categories', 'search', 'categoryIds'));
+        return view('admin.book.index', compact('books', 'categories', 'search', 'categoryIds', 'archived', 'archivedCount'));
     }
 
     public function create()
@@ -149,5 +154,33 @@ class BookController extends Controller
         $book->delete();
 
         return redirect()->route('book.index')->with('success', 'Book archived successfully. History preserved.');
+    }
+
+    public function restore(string $id)
+    {
+        $book = Book::withTrashed()->findOrFail($id);
+
+        if (! $book->trashed()) {
+            return redirect()->route('book.index')
+                ->with('error', 'This book is not archived.');
+        }
+
+        // Defensive: the unique ISBN index already spans archived rows, but
+        // never restore over an active book carrying the same number.
+        if (! empty($book->isbn)) {
+            $conflict = Book::where('isbn', $book->isbn)
+                ->where('id', '!=', $book->id)
+                ->first();
+
+            if ($conflict !== null) {
+                return redirect()->route('book.index', ['archived' => 1])
+                    ->with('error', 'Cannot restore “'.$book->name.'”: ISBN '.$book->isbn.' is already used by “'.$conflict->name.'”.');
+            }
+        }
+
+        $book->restore();
+
+        return redirect()->route('book.index')
+            ->with('success', 'Book “'.$book->name.'” restored to the shelves.');
     }
 }

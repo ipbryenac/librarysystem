@@ -30,6 +30,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     // ISBN resolution for the Add/Edit Book forms. Declared before the
     // resource so "book/lookup" is not captured by book/{book}.
     Route::get('book/lookup', BookLookupController::class)->name('book.lookup')->middleware('throttle:60,1');
+    // Archived (soft-deleted) books can be restored from the shelves list.
+    Route::post('book/{book}/restore', [BookController::class, 'restore'])->name('book.restore');
     Route::resource('book', BookController::class);
     // Registration document review (private file, admin only).
     Route::get('student/{student}/verification', [StudentController::class, 'verification'])->name('student.verification');
