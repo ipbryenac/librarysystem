@@ -64,6 +64,7 @@ class BookController extends Controller
             'published_year' => 'nullable|integer|min:1400|max:'.(now()->year + 1),
             'pages' => 'nullable|integer|min:1|max:100000',
             'language' => 'nullable|string|max:40',
+            'book_type' => 'nullable|string|in:hardbound,paperback,spiral,board,leather,other',
             'cover_url' => 'nullable|url|max:500',
         ]);
 
@@ -101,6 +102,7 @@ class BookController extends Controller
             'published_year' => 'nullable|integer|min:1400|max:'.(now()->year + 1),
             'pages' => 'nullable|integer|min:1|max:100000',
             'language' => 'nullable|string|max:40',
+            'book_type' => 'nullable|string|in:hardbound,paperback,spiral,board,leather,other',
             'cover_url' => 'nullable|url|max:500',
         ]);
 

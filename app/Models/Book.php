@@ -23,6 +23,7 @@ class Book extends Model
         'published_year',
         'pages',
         'language',
+        'book_type',
         'cover_url',
         'category_id',
         'copies',

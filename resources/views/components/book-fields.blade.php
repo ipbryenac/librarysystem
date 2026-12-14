@@ -86,6 +86,20 @@
         @error('language') <span class="error-text">{{ $message }}</span> @enderror
     </div>
 
+    <div>
+        <label for="book_type" class="label">Book Type</label>
+        <select class="select" name="book_type" id="book_type">
+            <option value="">— Select Type —</option>
+            <option value="hardbound" {{ (string) $field('book_type') === 'hardbound' ? 'selected' : '' }}>Hardbound</option>
+            <option value="paperback" {{ (string) $field('book_type') === 'paperback' ? 'selected' : '' }}>Paperback</option>
+            <option value="spiral" {{ (string) $field('book_type') === 'spiral' ? 'selected' : '' }}>Spiral-bound</option>
+            <option value="board" {{ (string) $field('book_type') === 'board' ? 'selected' : '' }}>Board book</option>
+            <option value="leather" {{ (string) $field('book_type') === 'leather' ? 'selected' : '' }}>Leather-bound</option>
+            <option value="other" {{ (string) $field('book_type') === 'other' ? 'selected' : '' }}>Other</option>
+        </select>
+        @error('book_type') <span class="error-text">{{ $message }}</span> @enderror
+    </div>
+
     <div class="sm:col-span-2 lg:col-span-3">
         <label for="cover_url" class="label">Cover Image URL</label>
         <input type="url" class="input" name="cover_url" id="cover_url" value="{{ $field('cover_url') }}"
