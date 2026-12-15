@@ -1,0 +1,31 @@
+{
+  "slug": "hamlet",
+  "title": "Hamlet",
+  "author": "William Shakespeare",
+  "format": "verse",
+  "source": "Project Gutenberg #1524",
+  "source_url": "https://www.gutenberg.org/ebooks/1524",
+  "license": "Public domain (author's life + 50 years, RA 8293)",
+  "chapters": [
+    {
+      "title": "Act I",
+      "file": "chapter-01.txt"
+    },
+    {
+      "title": "Act II",
+      "file": "chapter-02.txt"
+    },
+    {
+      "title": "Act III",
+      "file": "chapter-03.txt"
+    },
+    {
+      "title": "Act IV",
+      "file": "chapter-04.txt"
+    },
+    {
+      "title": "Act V",
+      "file": "chapter-05.txt"
+    }
+  ]
+}

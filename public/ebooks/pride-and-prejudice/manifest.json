@@ -1,0 +1,255 @@
+{
+  "slug": "pride-and-prejudice",
+  "title": "Pride and Prejudice",
+  "author": "Jane Austen",
+  "format": "prose",
+  "source": "Project Gutenberg #1342",
+  "source_url": "https://www.gutenberg.org/ebooks/1342",
+  "license": "Public domain (author's life + 50 years, RA 8293)",
+  "chapters": [
+    {
+      "title": "Chapter I",
+      "file": "chapter-01.txt"
+    },
+    {
+      "title": "Chapter II",
+      "file": "chapter-02.txt"
+    },
+    {
+      "title": "Chapter III",
+      "file": "chapter-03.txt"
+    },
+    {
+      "title": "Chapter IV",
+      "file": "chapter-04.txt"
+    },
+    {
+      "title": "Chapter V",
+      "file": "chapter-05.txt"
+    },
+    {
+      "title": "Chapter VI",
+      "file": "chapter-06.txt"
+    },
+    {
+      "title": "Chapter VII",
+      "file": "chapter-07.txt"
+    },
+    {
+      "title": "Chapter VIII",
+      "file": "chapter-08.txt"
+    },
+    {
+      "title": "Chapter IX",
+      "file": "chapter-09.txt"
+    },
+    {
+      "title": "Chapter X",
+      "file": "chapter-10.txt"
+    },
+    {
+      "title": "Chapter XI",
+      "file": "chapter-11.txt"
+    },
+    {
+      "title": "Chapter XII",
+      "file": "chapter-12.txt"
+    },
+    {
+      "title": "Chapter XIII",
+      "file": "chapter-13.txt"
+    },
+    {
+      "title": "Chapter XIV",
+      "file": "chapter-14.txt"
+    },
+    {
+      "title": "Chapter XV",
+      "file": "chapter-15.txt"
+    },
+    {
+      "title": "Chapter XVI",
+      "file": "chapter-16.txt"
+    },
+    {
+      "title": "Chapter XVII",
+      "file": "chapter-17.txt"
+    },
+    {
+      "title": "Chapter XVIII",
+      "file": "chapter-18.txt"
+    },
+    {
+      "title": "Chapter XIX",
+      "file": "chapter-19.txt"
+    },
+    {
+      "title": "Chapter XX",
+      "file": "chapter-20.txt"
+    },
+    {
+      "title": "Chapter XXI",
+      "file": "chapter-21.txt"
+    },
+    {
+      "title": "Chapter XXII",
+      "file": "chapter-22.txt"
+    },
+    {
+      "title": "Chapter XXIII",
+      "file": "chapter-23.txt"
+    },
+    {
+      "title": "Chapter XXIV",
+      "file": "chapter-24.txt"
+    },
+    {
+      "title": "Chapter XXV",
+      "file": "chapter-25.txt"
+    },
+    {
+      "title": "Chapter XXVI",
+      "file": "chapter-26.txt"
+    },
+    {
+      "title": "Chapter XXVII",
+      "file": "chapter-27.txt"
+    },
+    {
+      "title": "Chapter XXVIII",
+      "file": "chapter-28.txt"
+    },
+    {
+      "title": "Chapter XXIX",
+      "file": "chapter-29.txt"
+    },
+    {
+      "title": "Chapter XXX",
+      "file": "chapter-30.txt"
+    },
+    {
+      "title": "Chapter XXXI",
+      "file": "chapter-31.txt"
+    },
+    {
+      "title": "Chapter XXXII",
+      "file": "chapter-32.txt"
+    },
+    {
+      "title": "Chapter XXXIII",
+      "file": "chapter-33.txt"
+    },
+    {
+      "title": "Chapter XXXIV",
+      "file": "chapter-34.txt"
+    },
+    {
+      "title": "Chapter XXXV",
+      "file": "chapter-35.txt"
+    },
+    {
+      "title": "Chapter XXXVI",
+      "file": "chapter-36.txt"
+    },
+    {
+      "title": "Chapter XXXVII",
+      "file": "chapter-37.txt"
+    },
+    {
+      "title": "Chapter XXXVIII",
+      "file": "chapter-38.txt"
+    },
+    {
+      "title": "Chapter XXXIX",
+      "file": "chapter-39.txt"
+    },
+    {
+      "title": "Chapter XL",
+      "file": "chapter-40.txt"
+    },
+    {
+      "title": "Chapter XLI",
+      "file": "chapter-41.txt"
+    },
+    {
+      "title": "Chapter XLII",
+      "file": "chapter-42.txt"
+    },
+    {
+      "title": "Chapter XLIII",
+      "file": "chapter-43.txt"
+    },
+    {
+      "title": "Chapter XLIV",
+      "file": "chapter-44.txt"
+    },
+    {
+      "title": "Chapter XLV",
+      "file": "chapter-45.txt"
+    },
+    {
+      "title": "Chapter XLVI",
+      "file": "chapter-46.txt"
+    },
+    {
+      "title": "Chapter XLVII",
+      "file": "chapter-47.txt"
+    },
+    {
+      "title": "Chapter XLVIII",
+      "file": "chapter-48.txt"
+    },
+    {
+      "title": "Chapter XLIX",
+      "file": "chapter-49.txt"
+    },
+    {
+      "title": "Chapter L",
+      "file": "chapter-50.txt"
+    },
+    {
+      "title": "Chapter LI",
+      "file": "chapter-51.txt"
+    },
+    {
+      "title": "Chapter LII",
+      "file": "chapter-52.txt"
+    },
+    {
+      "title": "Chapter LIII",
+      "file": "chapter-53.txt"
+    },
+    {
+      "title": "Chapter LIV",
+      "file": "chapter-54.txt"
+    },
+    {
+      "title": "Chapter LV",
+      "file": "chapter-55.txt"
+    },
+    {
+      "title": "Chapter LVI",
+      "file": "chapter-56.txt"
+    },
+    {
+      "title": "Chapter LVII",
+      "file": "chapter-57.txt"
+    },
+    {
+      "title": "Chapter LVIII",
+      "file": "chapter-58.txt"
+    },
+    {
+      "title": "Chapter LIX",
+      "file": "chapter-59.txt"
+    },
+    {
+      "title": "Chapter LX",
+      "file": "chapter-60.txt"
+    },
+    {
+      "title": "Chapter LXI",
+      "file": "chapter-61.txt"
+    }
+  ]
+}

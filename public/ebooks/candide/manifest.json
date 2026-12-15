@@ -1,0 +1,131 @@
+{
+  "slug": "candide",
+  "title": "Candide",
+  "author": "Voltaire",
+  "format": "prose",
+  "source": "Project Gutenberg #19942",
+  "source_url": "https://www.gutenberg.org/ebooks/19942",
+  "license": "Public domain (author's life + 50 years, RA 8293)",
+  "chapters": [
+    {
+      "title": "I. How Candide Was Brought Up In A Magnificent Castle, And How He Was Expelled Thence",
+      "file": "chapter-01.txt"
+    },
+    {
+      "title": "II. What Became Of Candide Among The Bulgarians",
+      "file": "chapter-02.txt"
+    },
+    {
+      "title": "III. How Candide Made His Escape From The Bulgarians, And What Afterwards Became Of Him",
+      "file": "chapter-03.txt"
+    },
+    {
+      "title": "IV. How Candide Found His Old Master Pangloss, And What Happened To Them",
+      "file": "chapter-04.txt"
+    },
+    {
+      "title": "V. Tempest, Shipwreck, Earthquake, And What Became Of Doctor Pangloss, Candide, And James The Anabaptist",
+      "file": "chapter-05.txt"
+    },
+    {
+      "title": "VI. How The Portuguese Made A Beautiful Auto-Da-Fe, To Prevent Any Further Earthquakes; And How Candide Was Publicly Whipped",
+      "file": "chapter-06.txt"
+    },
+    {
+      "title": "VII. How The Old Woman Took Care Of Candide, And How He Found The Object He Loved",
+      "file": "chapter-07.txt"
+    },
+    {
+      "title": "VIII. The History Of Cunegonde",
+      "file": "chapter-08.txt"
+    },
+    {
+      "title": "IX. What Became Of Cunegonde, Candide, The Grand Inquisitor, And The Jew",
+      "file": "chapter-09.txt"
+    },
+    {
+      "title": "X. In What Distress Candide, Cunegonde, And The Old Woman Arrived At Cadiz; And Of Their Embarkation",
+      "file": "chapter-10.txt"
+    },
+    {
+      "title": "XI. History Of The Old Woman",
+      "file": "chapter-11.txt"
+    },
+    {
+      "title": "XII. The Adventures Of The Old Woman Continued",
+      "file": "chapter-12.txt"
+    },
+    {
+      "title": "XIII. How Candide Was Forced Away From His Fair Cunegonde And The Old Woman",
+      "file": "chapter-13.txt"
+    },
+    {
+      "title": "XIV. How Candide And Cacambo Were Received By The Jesuits Of Paraguay",
+      "file": "chapter-14.txt"
+    },
+    {
+      "title": "XV. How Candide Killed The Brother Of His Dear Cunegonde",
+      "file": "chapter-15.txt"
+    },
+    {
+      "title": "XVI. Adventures Of The Two Travellers, With Two Girls, Two Monkeys, And The Savages Called Oreillons",
+      "file": "chapter-16.txt"
+    },
+    {
+      "title": "XVII. Arrival Of Candide And His Valet At El Dorado, And What They Saw There",
+      "file": "chapter-17.txt"
+    },
+    {
+      "title": "XVIII. What They Saw In The Country Of El Dorado",
+      "file": "chapter-18.txt"
+    },
+    {
+      "title": "XIX. What Happened To Them At Surinam And How Candide Got Acquainted With Martin",
+      "file": "chapter-19.txt"
+    },
+    {
+      "title": "XX. What Happened At Sea To Candide And Martin",
+      "file": "chapter-20.txt"
+    },
+    {
+      "title": "XXI. Candide And Martin, Reasoning, Draw Near The Coast Of France",
+      "file": "chapter-21.txt"
+    },
+    {
+      "title": "XXII. What Happened In France To Candide And Martin",
+      "file": "chapter-22.txt"
+    },
+    {
+      "title": "XXIII. Candide And Martin Touched Upon The Coast Of England, And What They Saw There",
+      "file": "chapter-23.txt"
+    },
+    {
+      "title": "XXIV. Of Paquette And Friar Giroflee",
+      "file": "chapter-24.txt"
+    },
+    {
+      "title": "XXV. The Visit To Lord Pococurante, A Noble Venetian",
+      "file": "chapter-25.txt"
+    },
+    {
+      "title": "XXVI. Of A Supper Which Candide And Martin Took With Six Strangers, And Who They Were",
+      "file": "chapter-26.txt"
+    },
+    {
+      "title": "XXVII. Candide'S Voyage To Constantinople",
+      "file": "chapter-27.txt"
+    },
+    {
+      "title": "XXVIII. What Happened To Candide, Cunegonde, Pangloss, Martin, Etc",
+      "file": "chapter-28.txt"
+    },
+    {
+      "title": "XXIX. How Candide Found Cunegonde And The Old Woman Again",
+      "file": "chapter-29.txt"
+    },
+    {
+      "title": "XXX. The Conclusion",
+      "file": "chapter-30.txt"
+    }
+  ]
+}

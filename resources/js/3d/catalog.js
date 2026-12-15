@@ -611,6 +611,13 @@ function initCatalogScene(canvas, data) {
             }
         }
 
+        // Online reading is independent of the physical copies on the shelf.
+        const readLink = document.getElementById('detail-read');
+        if (readLink) {
+            readLink.classList.toggle('hidden', !book.readUrl);
+            if (book.readUrl) readLink.href = book.readUrl;
+        }
+
         panel.classList.remove('translate-x-full');
     }
 

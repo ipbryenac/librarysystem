@@ -108,6 +108,20 @@
     </div>
 </div>
 
+<div class="mt-4 max-w-xl">
+    <label for="ebook_slug" class="label">Online reader</label>
+    <select class="select" name="ebook_slug" id="ebook_slug">
+        <option value="">— No online edition —</option>
+        @foreach (\App\Support\EbookLibrary::options() as $slug => $label)
+            <option value="{{ $slug }}" {{ (string) $field('ebook_slug') === $slug ? 'selected' : '' }}>
+                {{ $label }}
+            </option>
+        @endforeach
+    </select>
+    <span class="field-hint">Attach an installed public-domain text so this title opens in the online reading room.</span>
+    @error('ebook_slug') <span class="error-text">{{ $message }}</span> @enderror
+</div>
+
 <div class="divider"></div>
 
 <p class="section-label">Inventory &amp; Categorization</p>

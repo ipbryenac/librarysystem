@@ -143,7 +143,7 @@
                         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
                     </svg>
-                    Borrow this book
+                    Request to Borrow
                 </button>
                 <a id="detail-slip" href="#"
                     class="hidden inline-flex w-full items-center justify-center gap-2 rounded-md bg-brass-600 px-4 py-2 text-sm font-medium text-parchment-50 transition hover:bg-brass-500">
@@ -154,6 +154,19 @@
                     </svg>
                     View your claim slip
                 </a>
+            @endif
+
+            <a id="detail-read" href="#"
+                class="hidden inline-flex w-full items-center justify-center gap-2 rounded-md border border-brass-500/40 bg-brass-500/10 px-4 py-2 text-sm font-medium text-brass-300 transition hover:bg-brass-500/20">
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 7v14" />
+                    <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+                </svg>
+                Read online
+            </a>
+
+            @if (! auth()->user()->isAdmin())
                 <a href="{{ route('student.dashboard') }}"
                     class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-parchment-200 transition hover:bg-white/10">
                     My borrow history
@@ -219,7 +232,14 @@
                     <tbody class="divide-y divide-white/5 bg-walnut-900/40">
                         @forelse ($books as $book)
                             <tr>
-                                <td class="px-4 py-3 text-parchment-100">{{ $book['title'] }}</td>
+                                <td class="px-4 py-3 text-parchment-100">
+                                    <span class="inline-flex flex-wrap items-center gap-1.5">
+                                        {{ $book['title'] }}
+                                        @if ($book['hasEbook'] ?? false)
+                                            <x-ebook-badge :href="$book['readUrl']" label="Read online" />
+                                        @endif
+                                    </span>
+                                </td>
                                 <td class="px-4 py-3 text-parchment-200/70">{{ $book['author'] }}</td>
                                 <td class="px-4 py-3 text-parchment-200/70">{{ $book['isbn'] ?: 'No ISBN' }}</td>
                                 <td class="px-4 py-3 text-parchment-200/70">{{ $book['category'] }}</td>

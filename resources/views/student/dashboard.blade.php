@@ -275,7 +275,12 @@
                                                 <span class="badge badge-warning shrink-0">Reserved by others</span>
                                             @endif
                                         </div>
-                                        <p class="mt-1 text-sm text-walnut-500 dark:text-walnut-200">by {{ $book->author }}</p>
+                                        <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-walnut-500 dark:text-walnut-200">
+                                            <span>by {{ $book->author }}</span>
+                                            @if($book->hasEbook())
+                                                <x-ebook-badge label="Online reader" />
+                                            @endif
+                                        </p>
                                     </div>
                                     <div class="mt-4 flex items-center justify-between border-t border-parchment-200/80 pt-3 text-xs text-walnut-400 dark:border-walnut-800 dark:text-walnut-300">
                                         <span>{{ $book->category->name ?? 'Uncategorized' }}</span>
@@ -313,6 +318,13 @@
                                             </button>
                                         @endif
                                     </div>
+                                    @if($book->hasEbook())
+                                        <a href="{{ route('reader.show', $book) }}"
+                                            class="btn btn-secondary btn-sm mt-2 w-full">
+                                            <x-icon name="book" class="h-4 w-4" />
+                                            Read online
+                                        </a>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>

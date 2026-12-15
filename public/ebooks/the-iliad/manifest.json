@@ -1,0 +1,107 @@
+{
+  "slug": "the-iliad",
+  "title": "The Iliad",
+  "author": "Homer",
+  "format": "prose",
+  "source": "Project Gutenberg #6130",
+  "source_url": "https://www.gutenberg.org/ebooks/6130",
+  "license": "Public domain (author's life + 50 years, RA 8293)",
+  "chapters": [
+    {
+      "title": "Book I",
+      "file": "chapter-01.txt"
+    },
+    {
+      "title": "Book II",
+      "file": "chapter-02.txt"
+    },
+    {
+      "title": "Book III",
+      "file": "chapter-03.txt"
+    },
+    {
+      "title": "Book IV",
+      "file": "chapter-04.txt"
+    },
+    {
+      "title": "Book V",
+      "file": "chapter-05.txt"
+    },
+    {
+      "title": "Book VI",
+      "file": "chapter-06.txt"
+    },
+    {
+      "title": "Book VII",
+      "file": "chapter-07.txt"
+    },
+    {
+      "title": "Book VIII",
+      "file": "chapter-08.txt"
+    },
+    {
+      "title": "Book IX",
+      "file": "chapter-09.txt"
+    },
+    {
+      "title": "Book X",
+      "file": "chapter-10.txt"
+    },
+    {
+      "title": "Book XI",
+      "file": "chapter-11.txt"
+    },
+    {
+      "title": "Book XII",
+      "file": "chapter-12.txt"
+    },
+    {
+      "title": "Book XIII",
+      "file": "chapter-13.txt"
+    },
+    {
+      "title": "Book XIV",
+      "file": "chapter-14.txt"
+    },
+    {
+      "title": "Book XV",
+      "file": "chapter-15.txt"
+    },
+    {
+      "title": "Book XVI",
+      "file": "chapter-16.txt"
+    },
+    {
+      "title": "Book XVII",
+      "file": "chapter-17.txt"
+    },
+    {
+      "title": "Book XVIII",
+      "file": "chapter-18.txt"
+    },
+    {
+      "title": "Book XIX",
+      "file": "chapter-19.txt"
+    },
+    {
+      "title": "Book XX",
+      "file": "chapter-20.txt"
+    },
+    {
+      "title": "Book XXI",
+      "file": "chapter-21.txt"
+    },
+    {
+      "title": "Book XXII",
+      "file": "chapter-22.txt"
+    },
+    {
+      "title": "Book XXIII",
+      "file": "chapter-23.txt"
+    },
+    {
+      "title": "Book XXIV",
+      "file": "chapter-24.txt"
+    }
+  ]
+}

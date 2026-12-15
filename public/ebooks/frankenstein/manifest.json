@@ -1,0 +1,123 @@
+{
+  "slug": "frankenstein",
+  "title": "Frankenstein",
+  "author": "Mary Shelley",
+  "format": "prose",
+  "source": "Project Gutenberg #84",
+  "source_url": "https://www.gutenberg.org/ebooks/84",
+  "license": "Public domain (author's life + 50 years, RA 8293)",
+  "chapters": [
+    {
+      "title": "Letter 1",
+      "file": "chapter-01.txt"
+    },
+    {
+      "title": "Letter 2",
+      "file": "chapter-02.txt"
+    },
+    {
+      "title": "Letter 3",
+      "file": "chapter-03.txt"
+    },
+    {
+      "title": "Letter 4",
+      "file": "chapter-04.txt"
+    },
+    {
+      "title": "Chapter 1",
+      "file": "chapter-05.txt"
+    },
+    {
+      "title": "Chapter 2",
+      "file": "chapter-06.txt"
+    },
+    {
+      "title": "Chapter 3",
+      "file": "chapter-07.txt"
+    },
+    {
+      "title": "Chapter 4",
+      "file": "chapter-08.txt"
+    },
+    {
+      "title": "Chapter 5",
+      "file": "chapter-09.txt"
+    },
+    {
+      "title": "Chapter 6",
+      "file": "chapter-10.txt"
+    },
+    {
+      "title": "Chapter 7",
+      "file": "chapter-11.txt"
+    },
+    {
+      "title": "Chapter 8",
+      "file": "chapter-12.txt"
+    },
+    {
+      "title": "Chapter 9",
+      "file": "chapter-13.txt"
+    },
+    {
+      "title": "Chapter 10",
+      "file": "chapter-14.txt"
+    },
+    {
+      "title": "Chapter 11",
+      "file": "chapter-15.txt"
+    },
+    {
+      "title": "Chapter 12",
+      "file": "chapter-16.txt"
+    },
+    {
+      "title": "Chapter 13",
+      "file": "chapter-17.txt"
+    },
+    {
+      "title": "Chapter 14",
+      "file": "chapter-18.txt"
+    },
+    {
+      "title": "Chapter 15",
+      "file": "chapter-19.txt"
+    },
+    {
+      "title": "Chapter 16",
+      "file": "chapter-20.txt"
+    },
+    {
+      "title": "Chapter 17",
+      "file": "chapter-21.txt"
+    },
+    {
+      "title": "Chapter 18",
+      "file": "chapter-22.txt"
+    },
+    {
+      "title": "Chapter 19",
+      "file": "chapter-23.txt"
+    },
+    {
+      "title": "Chapter 20",
+      "file": "chapter-24.txt"
+    },
+    {
+      "title": "Chapter 21",
+      "file": "chapter-25.txt"
+    },
+    {
+      "title": "Chapter 22",
+      "file": "chapter-26.txt"
+    },
+    {
+      "title": "Chapter 23",
+      "file": "chapter-27.txt"
+    },
+    {
+      "title": "Chapter 24",
+      "file": "chapter-28.txt"
+    }
+  ]
+}

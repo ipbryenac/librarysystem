@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Library3DCatalogController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReaderController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,9 @@ Route::get('/', [HomeController::class, 'index']);
 
 // Shared read-only 3D catalog (admins and students)
 Route::middleware('auth')->get('/catalog-3d', [Library3DCatalogController::class, 'index'])->name('catalog3d');
+
+// Immersive online reader for books with an installed ebook pack.
+Route::middleware('auth')->get('/read/{book}', [ReaderController::class, 'show'])->name('reader.show');
 
 // Admin routes
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {

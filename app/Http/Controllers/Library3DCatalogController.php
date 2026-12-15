@@ -51,6 +51,8 @@ class Library3DCatalogController extends Controller
                     'available' => $availableForReservation > 0,
                     'hasMyHold' => $hasMyHold,
                     'myReservationId' => $myReservation?->id,
+                    'hasEbook' => $book->hasEbook(),
+                    'readUrl' => $book->hasEbook() ? route('reader.show', $book) : null,
                 ];
             })
             ->values();

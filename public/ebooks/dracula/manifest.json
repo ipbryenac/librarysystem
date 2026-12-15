@@ -1,0 +1,119 @@
+{
+  "slug": "dracula",
+  "title": "Dracula",
+  "author": "Bram Stoker",
+  "format": "prose",
+  "source": "Project Gutenberg #345",
+  "source_url": "https://www.gutenberg.org/ebooks/345",
+  "license": "Public domain (author's life + 50 years, RA 8293)",
+  "chapters": [
+    {
+      "title": "Chapter I — Jonathan Harker’s Journal",
+      "file": "chapter-01.txt"
+    },
+    {
+      "title": "Chapter II",
+      "file": "chapter-02.txt"
+    },
+    {
+      "title": "Chapter III",
+      "file": "chapter-03.txt"
+    },
+    {
+      "title": "Chapter IV",
+      "file": "chapter-04.txt"
+    },
+    {
+      "title": "Chapter V",
+      "file": "chapter-05.txt"
+    },
+    {
+      "title": "Chapter VI — Mina Murray’s Journal",
+      "file": "chapter-06.txt"
+    },
+    {
+      "title": "Chapter VII — Cutting From “The Dailygraph,” 8 August",
+      "file": "chapter-07.txt"
+    },
+    {
+      "title": "Chapter VIII — Mina Murray’s Journal",
+      "file": "chapter-08.txt"
+    },
+    {
+      "title": "Chapter IX",
+      "file": "chapter-09.txt"
+    },
+    {
+      "title": "Chapter X",
+      "file": "chapter-10.txt"
+    },
+    {
+      "title": "Chapter XI",
+      "file": "chapter-11.txt"
+    },
+    {
+      "title": "Chapter XII — Dr. Seward’s Diary",
+      "file": "chapter-12.txt"
+    },
+    {
+      "title": "Chapter XIII",
+      "file": "chapter-13.txt"
+    },
+    {
+      "title": "Chapter XIV — Mina Harker’s Journal",
+      "file": "chapter-14.txt"
+    },
+    {
+      "title": "Chapter XV",
+      "file": "chapter-15.txt"
+    },
+    {
+      "title": "Chapter XVI",
+      "file": "chapter-16.txt"
+    },
+    {
+      "title": "Chapter XVII",
+      "file": "chapter-17.txt"
+    },
+    {
+      "title": "Chapter XVIII — Dr. Seward’s Diary",
+      "file": "chapter-18.txt"
+    },
+    {
+      "title": "Chapter XIX — Jonathan Harker’s Journal",
+      "file": "chapter-19.txt"
+    },
+    {
+      "title": "Chapter XX — Jonathan Harker’s Journal",
+      "file": "chapter-20.txt"
+    },
+    {
+      "title": "Chapter XXI — Dr. Seward’s Diary",
+      "file": "chapter-21.txt"
+    },
+    {
+      "title": "Chapter XXII — Jonathan Harker’s Journal",
+      "file": "chapter-22.txt"
+    },
+    {
+      "title": "Chapter XXIII — Dr. Seward’s Diary",
+      "file": "chapter-23.txt"
+    },
+    {
+      "title": "Chapter XXIV — Dr. Seward’s Phonograph Diary, Spoken By Van Helsing",
+      "file": "chapter-24.txt"
+    },
+    {
+      "title": "Chapter XXV — Dr. Seward’s Diary",
+      "file": "chapter-25.txt"
+    },
+    {
+      "title": "Chapter XXVI — Dr. Seward’s Diary",
+      "file": "chapter-26.txt"
+    },
+    {
+      "title": "Chapter XXVII — Mina Harker’s Journal",
+      "file": "chapter-27.txt"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "slug": "the-eve-of-st-agnes",
+  "title": "The Eve of St. Agnes",
+  "author": "John Keats",
+  "format": "verse",
+  "source": "Project Gutenberg #23684",
+  "source_url": "https://www.gutenberg.org/ebooks/23684",
+  "license": "Public domain (author's life + 50 years, RA 8293)",
+  "chapters": [
+    {
+      "title": "The Eve of St. Agnes",
+      "file": "chapter-01.txt"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\EbookLibrary;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -24,6 +25,7 @@ class Book extends Model
         'pages',
         'language',
         'book_type',
+        'ebook_slug',
         'cover_url',
         'category_id',
         'copies',
@@ -89,6 +91,14 @@ class Book extends Model
     public function isAvailableForBorrowing(): bool
     {
         return (bool) $this->is_active && $this->availableCopies() > 0;
+    }
+
+    /**
+     * True when an online-reading pack is installed for this title.
+     */
+    public function hasEbook(): bool
+    {
+        return EbookLibrary::exists($this->ebook_slug);
     }
 
     public function reservations()

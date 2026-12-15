@@ -89,7 +89,14 @@ Book | Index
                         @forelse($books as $book)
                             <tr>
                                 <td class="text-walnut-400 dark:text-walnut-300">{{ $book->id }}</td>
-                                <td class="cell-strong">{{ $book->name }}</td>
+                                <td class="cell-strong">
+                                    <span class="inline-flex flex-wrap items-center gap-1.5">
+                                        {{ $book->name }}
+                                        @if ($book->hasEbook())
+                                            <x-ebook-badge />
+                                        @endif
+                                    </span>
+                                </td>
                                 <td>{{ $book->author }}</td>
                                 <td>{{ $book->category->name ?? 'N/A' }}</td>
                                 <td class="whitespace-nowrap">

@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\Category;
 use App\Rules\IsbnCode;
+use App\Support\EbookLibrary;
 use App\Support\Isbn;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class BookController extends Controller
 {
@@ -70,6 +72,7 @@ class BookController extends Controller
             'pages' => 'nullable|integer|min:1|max:100000',
             'language' => 'nullable|string|max:40',
             'book_type' => 'nullable|string|in:hardbound,paperback,spiral,board,leather,other',
+            'ebook_slug' => ['nullable', 'string', Rule::in(array_keys(EbookLibrary::options()))],
             'cover_url' => 'nullable|url|max:500',
         ]);
 
@@ -108,6 +111,7 @@ class BookController extends Controller
             'pages' => 'nullable|integer|min:1|max:100000',
             'language' => 'nullable|string|max:40',
             'book_type' => 'nullable|string|in:hardbound,paperback,spiral,board,leather,other',
+            'ebook_slug' => ['nullable', 'string', Rule::in(array_keys(EbookLibrary::options()))],
             'cover_url' => 'nullable|url|max:500',
         ]);
 

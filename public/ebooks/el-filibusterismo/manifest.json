@@ -1,0 +1,167 @@
+{
+  "slug": "el-filibusterismo",
+  "title": "El Filibusterismo",
+  "author": "José Rizal",
+  "format": "prose",
+  "source": "Project Gutenberg #10676",
+  "source_url": "https://www.gutenberg.org/ebooks/10676",
+  "license": "Public domain (author's life + 50 years, RA 8293)",
+  "chapters": [
+    {
+      "title": "I. On The Upper Deck",
+      "file": "chapter-01.txt"
+    },
+    {
+      "title": "II. On The Lower Deck",
+      "file": "chapter-02.txt"
+    },
+    {
+      "title": "III. Legends",
+      "file": "chapter-03.txt"
+    },
+    {
+      "title": "IV. Cabesang Tales",
+      "file": "chapter-04.txt"
+    },
+    {
+      "title": "V. A Cochero’s Christmas Eve",
+      "file": "chapter-05.txt"
+    },
+    {
+      "title": "VI. Basilio",
+      "file": "chapter-06.txt"
+    },
+    {
+      "title": "VII. Simoun",
+      "file": "chapter-07.txt"
+    },
+    {
+      "title": "VIII. Merry Christmas!",
+      "file": "chapter-08.txt"
+    },
+    {
+      "title": "IX. Pilates",
+      "file": "chapter-09.txt"
+    },
+    {
+      "title": "X. Wealth And Want",
+      "file": "chapter-10.txt"
+    },
+    {
+      "title": "XI. Los Baños",
+      "file": "chapter-11.txt"
+    },
+    {
+      "title": "XII. Placido Penitente",
+      "file": "chapter-12.txt"
+    },
+    {
+      "title": "XIII. The Class In Physics",
+      "file": "chapter-13.txt"
+    },
+    {
+      "title": "XIV. In The House Of The Students",
+      "file": "chapter-14.txt"
+    },
+    {
+      "title": "XV. Señor Pasta",
+      "file": "chapter-15.txt"
+    },
+    {
+      "title": "XVI. The Tribulations Of A Chinese",
+      "file": "chapter-16.txt"
+    },
+    {
+      "title": "XVII. The Quiapo Fair",
+      "file": "chapter-17.txt"
+    },
+    {
+      "title": "XVIII. Legerdemain",
+      "file": "chapter-18.txt"
+    },
+    {
+      "title": "XIX. The Fuse",
+      "file": "chapter-19.txt"
+    },
+    {
+      "title": "XX. The Arbiter",
+      "file": "chapter-20.txt"
+    },
+    {
+      "title": "XXI. Manila Types",
+      "file": "chapter-21.txt"
+    },
+    {
+      "title": "XXII. The Performance",
+      "file": "chapter-22.txt"
+    },
+    {
+      "title": "XXIII. A Corpse",
+      "file": "chapter-23.txt"
+    },
+    {
+      "title": "XXIV. Dreams",
+      "file": "chapter-24.txt"
+    },
+    {
+      "title": "XXV. Smiles And Tears",
+      "file": "chapter-25.txt"
+    },
+    {
+      "title": "XXVI. Pasquinades",
+      "file": "chapter-26.txt"
+    },
+    {
+      "title": "XXVII. The Friar And The Filipino",
+      "file": "chapter-27.txt"
+    },
+    {
+      "title": "XXVIII. Tatakut",
+      "file": "chapter-28.txt"
+    },
+    {
+      "title": "XXIX. Exit Capitan Tiago",
+      "file": "chapter-29.txt"
+    },
+    {
+      "title": "XXX. Juli",
+      "file": "chapter-30.txt"
+    },
+    {
+      "title": "XXXI. The High Official",
+      "file": "chapter-31.txt"
+    },
+    {
+      "title": "XXXII. Effect Of The Pasquinades",
+      "file": "chapter-32.txt"
+    },
+    {
+      "title": "XXXIII. La Ultima Razón",
+      "file": "chapter-33.txt"
+    },
+    {
+      "title": "XXXIV. The Wedding",
+      "file": "chapter-34.txt"
+    },
+    {
+      "title": "XXXV. The Fiesta",
+      "file": "chapter-35.txt"
+    },
+    {
+      "title": "XXXVI. Ben-Zayb’s Afflictions",
+      "file": "chapter-36.txt"
+    },
+    {
+      "title": "XXXVII. The Mystery",
+      "file": "chapter-37.txt"
+    },
+    {
+      "title": "XXXVIII. Fatality",
+      "file": "chapter-38.txt"
+    },
+    {
+      "title": "XXXIX. Conclusion",
+      "file": "chapter-39.txt"
+    }
+  ]
+}
