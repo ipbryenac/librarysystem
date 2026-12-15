@@ -82,31 +82,155 @@ function makeParchmentTexture() {
     return texture;
 }
 
+/** Feather vane texture: cream barbs sweeping out from a central rachis. */
+function makeFeatherTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+    const cx = c.width / 2;
+
+    const grad = ctx.createLinearGradient(0, c.height, 0, 0);
+    grad.addColorStop(0, '#efe2c4');
+    grad.addColorStop(0.55, '#f7efdb');
+    grad.addColorStop(1, '#faf3e3');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Soft mottling so the vane is not a flat fill.
+    for (let i = 0; i < 18; i++) {
+        const x = Math.random() * c.width;
+        const y = Math.random() * c.height;
+        const r = 14 + Math.random() * 40;
+        const blob = ctx.createRadialGradient(x, y, 0, x, y, r);
+        blob.addColorStop(0, 'rgba(185,150,90,0.13)');
+        blob.addColorStop(1, 'rgba(185,150,90,0)');
+        ctx.fillStyle = blob;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // Barbs: fine diagonal strokes running from the rachis out toward the
+    // tip — the angled lines are what read as "feather" rather than a leaf
+    // or a spearhead. Stroke length follows the vane's leaf envelope.
+    ctx.lineCap = 'round';
+    for (let y = c.height - 6; y > 8; y -= 6) {
+        const v = 1 - y / c.height;
+        const envelope = Math.pow(Math.sin(Math.PI * Math.pow(v, 0.78)), 0.85);
+        const len = Math.max(envelope * (cx - 6), 4);
+
+        for (const dir of [-1, 1]) {
+            ctx.strokeStyle = `rgba(168,137,82,${0.22 + Math.random() * 0.18})`;
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            ctx.moveTo(cx + dir * 3, y);
+            ctx.quadraticCurveTo(
+                cx + dir * len * 0.55,
+                y - len * 0.34,
+                cx + dir * len,
+                y - len * 0.52,
+            );
+            ctx.stroke();
+        }
+    }
+
+    // A few wider separations between barb groups, mostly toward the base.
+    ctx.strokeStyle = 'rgba(240,226,196,0.85)';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 5; i++) {
+        const y = c.height - 40 - Math.random() * 210;
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        const len = 50 + Math.random() * 62;
+        ctx.beginPath();
+        ctx.moveTo(cx + dir * 4, y);
+        ctx.lineTo(cx + dir * len, y - len * 0.52);
+        ctx.stroke();
+    }
+
+    // Rachis: a tapering pale spine down the centre of the vane.
+    ctx.fillStyle = '#e9d8ae';
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, c.height);
+    ctx.lineTo(cx - 2.5, 4);
+    ctx.lineTo(cx + 2.5, 4);
+    ctx.lineTo(cx + 6, c.height);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150,118,66,0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 5, c.height);
+    ctx.lineTo(cx - 2.2, 6);
+    ctx.moveTo(cx + 5, c.height);
+    ctx.lineTo(cx + 2.2, 6);
+    ctx.stroke();
+
+    const texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+}
+
+/**
+ * Feather vane geometry: a plane squeezed into a leaf envelope (wide on one
+ * side of the rachis, narrower on the other, rounded at the tip), cupped
+ * along the shaft and swept slightly backwards. A cone gives a triangle —
+ * this gives a feather.
+ */
+function makeFeatherGeometry() {
+    const height = 2.2;
+    const geometry = new THREE.PlaneGeometry(1, height, 16, 30);
+    const position = geometry.attributes.position;
+
+    for (let i = 0; i < position.count; i++) {
+        const u = position.getX(i) + 0.5;
+        const v = position.getY(i) / height + 0.5;
+        const side = u - 0.5;
+
+        const envelope = Math.max(Math.pow(Math.sin(Math.PI * Math.pow(v, 0.78)), 0.85), 0.015);
+        const spine = 0.05 * Math.sin(v * Math.PI) - 0.02 * v;
+        const left = 0.3 * envelope;
+        const right = 0.48 * envelope;
+
+        const x = spine + (side < 0 ? side * 2 * left : side * 2 * right);
+        const z = -0.12 * v * v * v
+            - Math.abs(side) * 0.16 * envelope
+            + Math.sin(v * 12 - Math.abs(side) * 7) * 0.008 * envelope;
+
+        position.setXYZ(i, x, position.getY(i), z);
+    }
+
+    return geometry;
+}
+
 function makeQuill() {
     const quill = new THREE.Group();
 
-    // Feather vane: a flattened, wide cone (leaf-shaped, not spear-like).
-    const feather = new THREE.Mesh(
-        new THREE.ConeGeometry(0.34, 2.0, 14),
-        new THREE.MeshStandardMaterial({ color: 0xf7efdb, roughness: 0.9, metalness: 0 })
-    );
-    feather.scale.set(1, 1, 0.22);
-    feather.position.y = 0.5;
+    const featherMaterial = new THREE.MeshStandardMaterial({
+        map: makeFeatherTexture(),
+        roughness: 0.9,
+        metalness: 0,
+        // Derivative (flat) normals: the vane's squeezed end rows have
+        // degenerate vertex normals that shade as black bands at the tip
+        // and base under smooth shading.
+        flatShading: true,
+        side: THREE.DoubleSide,
+    });
+    const featherGeometry = makeFeatherGeometry();
+
+    const feather = new THREE.Mesh(featherGeometry, featherMaterial);
+    feather.position.y = 0.55;
     quill.add(feather);
 
-    // Second, smaller vane layer for a fuller look.
-    const feather2 = feather.clone();
-    feather2.scale.set(0.62, 0.78, 0.18);
-    feather2.position.set(0.13, 0.32, -0.04);
-    feather2.rotation.z = -0.18;
-    quill.add(feather2);
-
-    // Shaft running down into the writing tip.
+    // Shaft running down into the writing tip, standing proud of the vane
+    // like a real rachis. It ends inside the vane — the printed rachis in
+    // the texture carries the line to the tip.
     const shaft = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.018, 0.045, 2.9, 8),
+        new THREE.CylinderGeometry(0.02, 0.048, 2.8, 8),
         new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.7 })
     );
-    shaft.position.y = -0.15;
+    shaft.position.y = -0.2;
     quill.add(shaft);
 
     // Ink-stained tip.
