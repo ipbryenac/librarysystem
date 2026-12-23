@@ -39,8 +39,8 @@
             <select id="reader-chapter" class="reader-select" title="Chapter"></select>
 
             <div class="reader-font" role="group" aria-label="Text size">
-                <button type="button" id="reader-smaller" aria-label="Smaller text">&minus;</button>
-                <button type="button" id="reader-larger" aria-label="Larger text">+</button>
+                <button type="button" id="reader-smaller" aria-label="Smaller text" title="Smaller text"><span aria-hidden="true">A&minus;</span></button>
+                <button type="button" id="reader-larger" aria-label="Larger text" title="Larger text"><span aria-hidden="true">A+</span></button>
             </div>
         </div>
     </header>
@@ -56,9 +56,10 @@
 
             {{-- Every chapter is paginated into columns that overflow to the
                  right; this viewport clips them and the flow is translated. --}}
-            <div class="book-viewport" id="reader-viewport" tabindex="-1">
-                <article class="book-flow" id="reader-flow" aria-label="Book text"></article>
+            <div class="book-viewport" id="reader-viewport" tabindex="0" role="group" aria-label="Book text" aria-describedby="reader-keyboard-help">
+                <article class="book-flow" id="reader-flow"></article>
             </div>
+            <p id="reader-keyboard-help" class="sr-only">Use Left and Right Arrow, Page Up and Page Down, or the Previous and Next page buttons to turn pages.</p>
 
             <div class="book-spine" aria-hidden="true"></div>
             <div class="reader-turn-shade" aria-hidden="true"></div>
@@ -94,8 +95,7 @@
 
     {{-- Quiet provenance note: the text is public domain, sourced from a pack manifest. --}}
     <details class="reader-colophon">
-        <summary title="Text: public domain — source and license">
-            <span class="reader-colophon__dot" aria-hidden="true"></span>
+        <summary title="Text: public domain. Source and license">
             <span class="reader-colophon__label reader-colophon__label--full">Text: public domain</span>
             <span class="reader-colophon__label reader-colophon__label--short">Credits</span>
         </summary>
@@ -114,25 +114,25 @@
         </div>
     </details>
 
-    <div class="reader-overlay" id="reader-loading">
+    <dialog id="reader-loading" class="reader-overlay" aria-label="Opening the book">
         <div class="reader-overlay__card">
             <span class="reader-spinner" aria-hidden="true"></span>
-            <p>Opening the book&hellip;</p>
+            <p role="status" aria-live="polite">Opening the book&hellip;</p>
         </div>
-    </div>
+    </dialog>
 
-    <div class="reader-overlay" id="reader-error" hidden>
+    <dialog id="reader-error" class="reader-overlay" aria-labelledby="reader-error-title" closedby="none">
         <div class="reader-overlay__card">
-            <p class="reader-overlay__title">The pages would not turn.</p>
-            <p id="reader-error-message" class="reader-overlay__text">
+            <p id="reader-error-title" class="reader-overlay__title">The pages would not turn.</p>
+            <p id="reader-error-message" class="reader-overlay__text" role="alert">
                 This book could not be opened just now.
             </p>
             <div class="reader-overlay__actions">
-                <button type="button" id="reader-retry" class="reader-overlay__button">Try again</button>
+                <button type="button" id="reader-retry" class="reader-overlay__button" autofocus>Try again</button>
                 <a href="{{ route('catalog3d') }}" class="reader-overlay__link">Back to the catalog</a>
             </div>
         </div>
-    </div>
+    </dialog>
 
     @php
         $readerData = [

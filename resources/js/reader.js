@@ -83,11 +83,19 @@ function restorePreferences() {
 
 async function openBook() {
     setLoading(true);
-    errorPanel.hidden = true;
+    if (errorPanel.open) {
+        errorPanel.close();
+    }
 
-    const response = await fetch(cfg.manifestUrl, { headers: { Accept: 'application/json' } });
+    let response;
+    try {
+        response = await fetch(cfg.manifestUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    } catch {
+        throw new Error('The book could not be downloaded from the library. Check your connection and try again.');
+    }
+
     if (!response.ok) {
-        throw new Error('The book manifest could not be loaded.');
+        throw new Error(`The book manifest could not be loaded (${response.status}).`);
     }
 
     manifest = await response.json();
@@ -100,7 +108,7 @@ async function openBook() {
     const saved = readPosition();
     await openChapter(saved.chapter, saved.spread, { initial: true });
 
-    setLoading(false);
+    hideLoadingNow();
     viewport.focus({ preventScroll: true });
 }
 
@@ -149,10 +157,16 @@ async function getChapter(index) {
     }
 
     const url = new URL(chapter.file, cfg.manifestUrl).toString();
-    const response = await fetch(url, { headers: { Accept: 'text/plain' } });
+    let response;
+
+    try {
+        response = await fetch(url, { headers: { Accept: 'text/plain' }, cache: 'no-store' });
+    } catch {
+        throw new Error(`Chapter ${index + 1} could not be downloaded. Check your connection and try again.`);
+    }
 
     if (!response.ok) {
-        throw new Error(`Chapter ${index + 1} could not be loaded.`);
+        throw new Error(`Chapter ${index + 1} could not be loaded (${response.status}).`);
     }
 
     const text = await response.text();
@@ -354,6 +368,10 @@ async function turnPage(delta) {
         return;
     }
 
+    if (errorPanel.open) {
+        errorPanel.close();
+    }
+
     const target = spread + delta;
 
     if (target >= 0 && target < spreads) {
@@ -366,9 +384,11 @@ async function turnPage(delta) {
 
     if (delta > 0 && chapterIndex < manifest.chapters.length - 1) {
         busy = true;
+        const nextIndex = chapterIndex + 1;
         try {
-            await openChapter(chapterIndex + 1, 0);
+            await openChapter(nextIndex, 0);
         } catch (error) {
+            await openChapter(chapterIndex, spread).catch(() => {});
             showError(error);
         } finally {
             busy = false;
@@ -378,9 +398,11 @@ async function turnPage(delta) {
 
     if (delta < 0 && chapterIndex > 0) {
         busy = true;
+        const previousIndex = chapterIndex - 1;
         try {
-            await openChapter(chapterIndex - 1, Infinity);
+            await openChapter(previousIndex, Infinity);
         } catch (error) {
+            await openChapter(chapterIndex, spread).catch(() => {});
             showError(error);
         } finally {
             busy = false;
@@ -485,6 +507,9 @@ function bindEvents() {
     largerButton.addEventListener('click', () => stepFont(1));
     candle.addEventListener('click', cycleLight);
     retryButton.addEventListener('click', () => {
+        if (errorPanel.open) {
+            errorPanel.close();
+        }
         chapterCache.clear();
         openBook().catch(showError);
     });
@@ -561,24 +586,42 @@ function bindEvents() {
 
 /* ---------------------------------------------------------------- overlays */
 
+let loadingTimer = null;
+
 function setLoading(visible) {
+    window.clearTimeout(loadingTimer);
+
     if (visible) {
-        loading.hidden = false;
         loading.classList.remove('is-hiding');
+        if (!loading.open) {
+            loading.showModal();
+        }
         return;
     }
 
     loading.classList.add('is-hiding');
-    window.setTimeout(() => {
-        loading.hidden = true;
+    loadingTimer = window.setTimeout(() => {
+        if (loading.open) {
+            loading.close();
+        }
         loading.classList.remove('is-hiding');
     }, 320);
 }
 
+function hideLoadingNow() {
+    window.clearTimeout(loadingTimer);
+    if (loading.open) {
+        loading.close();
+    }
+    loading.classList.remove('is-hiding');
+}
+
 function showError(error) {
-    setLoading(false);
-    errorPanel.hidden = false;
+    hideLoadingNow();
     errorMessage.textContent = error?.message || 'This book could not be opened just now.';
+    if (!errorPanel.open) {
+        errorPanel.showModal();
+    }
 }
 
 init();
