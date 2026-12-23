@@ -29,7 +29,7 @@
         <span class="truncate">{{ $label }}</span>
         <span class="flex shrink-0 items-center gap-1.5">
             @if($selectedIds->isNotEmpty())
-                <span class="rounded-full bg-brass-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-parchment-50">
+                <span class="rounded-full bg-brass-700 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-parchment-50">
                     {{ $selectedIds->count() }}
                 </span>
             @endif
@@ -66,7 +66,7 @@
         </div>
 
         <p class="border-t border-parchment-200 px-3 py-2 text-[11px] leading-snug text-walnut-400 dark:border-walnut-800 dark:text-walnut-300">
-            Tick one or more sections &mdash; the catalog updates immediately.
+            Tick one or more sections. The catalog updates immediately.
         </p>
     </div>
 </div>

@@ -1,4 +1,4 @@
-<footer class="mt-auto border-t border-parchment-200 py-4 dark:border-walnut-800">
+<footer class="no-print mt-auto border-t border-parchment-200 py-4 dark:border-walnut-800">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-walnut-600 sm:px-6 lg:px-8 dark:text-walnut-300">
         <p>
             &copy; {{ date('Y') }}

@@ -50,9 +50,9 @@ test('the admin dashboard stat grid cannot overflow a narrow phone', function ()
 
     $html = $this->actingAs($admin)->get('/admin/dashboard')->getContent();
 
-    // Implicit auto grid columns are sized by their widest content; forcing
-    // one explicit minmax(0, 1fr) column keeps the stat cards inside the page.
-    expect($html)->toContain('grid grid-cols-1 gap-4 sm:grid-cols-2')
+    // Explicit minmax(0, 1fr) columns keep the stat cards inside the page,
+    // and two columns on phones keep alerts and arrivals within reach.
+    expect($html)->toContain('grid grid-cols-2 gap-3 sm:gap-4 xl:col-span-2 xl:grid-cols-3')
         ->and($html)->toContain('grid grid-cols-1 gap-6 xl:grid-cols-3')
         ->and($html)->not->toContain('grid gap-4 sm:grid-cols-2')
         ->and($html)->not->toContain('grid gap-6 xl:grid-cols-3');

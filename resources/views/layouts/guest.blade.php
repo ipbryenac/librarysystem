@@ -3,6 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', "Keats' Library Collection") }}</title>
@@ -40,12 +41,12 @@
                 </a>
             </div>
 
-            <div class="parchment-sheet page-enter relative mt-8 w-full px-7 py-8 sm:max-w-md">
+            <div class="parchment-sheet page-enter relative mt-8 w-full px-7 pb-12 pt-8 sm:max-w-md">
                 {{ $slot }}
 
                 {{-- Wax seal --}}
                 <span aria-hidden="true"
-                    class="absolute -bottom-5 -right-3 flex h-14 w-14 rotate-12 items-center justify-center rounded-full bg-[#8a2f2b] font-script text-3xl font-bold text-[#f3dfc2] shadow-lg ring-2 ring-[#71261f]/60 sm:-right-5">
+                    class="absolute -bottom-5 right-2 flex h-14 w-14 rotate-12 items-center justify-center rounded-full bg-[#8a2f2b] font-script text-3xl font-bold text-[#f3dfc2] shadow-lg ring-2 ring-[#71261f]/60 sm:-right-4">
                     K
                 </span>
             </div>

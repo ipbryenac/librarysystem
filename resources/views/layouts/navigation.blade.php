@@ -2,7 +2,7 @@
     $dashboardRoute = Auth::user()->isAdmin() ? route('dashboard') : route('student.dashboard');
     $dashboardActive = request()->routeIs('dashboard') || request()->routeIs('student.dashboard');
 @endphp
-<nav x-data="{ open: false }" class="border-b border-parchment-200 bg-paper/90 backdrop-blur dark:border-walnut-800 dark:bg-walnut-950/90">
+<nav x-data="{ open: false }" class="no-print border-b border-parchment-200 bg-paper/90 backdrop-blur dark:border-walnut-800 dark:bg-walnut-950/90">
     <!-- Primary Navigation Menu -->
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex h-16 justify-between">
@@ -34,8 +34,8 @@
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center gap-2 rounded-full border border-parchment-200 bg-paper py-1 pl-1 pr-3 text-sm font-medium leading-4 text-walnut-600 transition hover:border-parchment-300 dark:border-walnut-700 dark:bg-walnut-900 dark:text-parchment-200 focus:outline-none">
-                            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-brass-600 font-serif text-sm font-semibold text-parchment-50">
+                        <button class="inline-flex items-center gap-2 rounded-full border border-parchment-200 bg-paper py-1 pl-1 pr-3 text-sm font-medium leading-4 text-walnut-600 transition hover:border-parchment-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/60 focus-visible:ring-offset-1 focus-visible:ring-offset-parchment-50 dark:border-walnut-700 dark:bg-walnut-900 dark:text-parchment-200 dark:focus-visible:ring-offset-walnut-950">
+                            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-brass-700 font-serif text-sm font-semibold text-parchment-50">
                                 {{ strtoupper(substr(Auth::user()->name ?? 'U', 0, 1)) }}
                             </span>
                             <span>{{ Auth::user()->name }}</span>
@@ -76,8 +76,12 @@
 
             <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center rounded-md p-2 text-walnut-400 transition hover:bg-parchment-100 hover:text-walnut-600 focus:outline-none dark:text-walnut-300 dark:hover:bg-walnut-800 dark:hover:text-parchment-100">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                <button type="button" @click="open = ! open"
+                    :aria-label="open ? 'Close navigation menu' : 'Open navigation menu'"
+                    :aria-expanded="open ? 'true' : 'false'"
+                    aria-controls="student-mobile-nav"
+                    class="inline-flex items-center justify-center rounded-md p-2 text-walnut-500 transition hover:bg-parchment-100 hover:text-walnut-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/60 dark:text-walnut-300 dark:hover:bg-walnut-800 dark:hover:text-parchment-100">
+                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -87,7 +91,7 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+    <div id="student-mobile-nav" :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="space-y-1 pb-3 pt-2">
             <x-responsive-nav-link :href="$dashboardRoute" :active="$dashboardActive">
                 {{ __('Dashboard') }}

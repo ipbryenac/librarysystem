@@ -34,20 +34,19 @@ function initParchmentConfirm() {
             okBtn.textContent = okLabel || 'Confirm';
         }
 
-        dialog.hidden = false;
-        document.body.style.overflow = 'hidden';
+        if (!dialog.open) {
+            dialog.showModal();
+        }
         (cancelBtn ?? okBtn)?.focus({ preventScroll: true });
     }
 
     function close() {
-        dialog.hidden = true;
-        document.body.style.overflow = '';
+        if (dialog.open) {
+            dialog.close();
+        }
         pendingForm = null;
         pendingButton = null;
-
-        if (lastFocused instanceof HTMLElement) {
-            lastFocused.focus({ preventScroll: true });
-        }
+        lastFocused = null;
     }
 
     // ...intercept submits from any parchment-confirmable form...
@@ -99,11 +98,20 @@ function initParchmentConfirm() {
         }
     });
 
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !dialog.hidden) {
-            close();
-        }
-    });
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (event) => {
+            const rect = dialog.getBoundingClientRect();
+            pressedOutside = event.clientX < rect.left || event.clientX > rect.right
+                || event.clientY < rect.top || event.clientY > rect.bottom;
+        });
+        dialog.addEventListener('pointerup', (event) => {
+            const rect = dialog.getBoundingClientRect();
+            const releasedOutside = event.clientX < rect.left || event.clientX > rect.right
+                || event.clientY < rect.top || event.clientY > rect.bottom;
+            if (pressedOutside && releasedOutside) close();
+        });
+    }
 }
 
 if (document.readyState === 'loading') {

@@ -11,8 +11,8 @@
             <!-- Student ID -->
             <div>
                 <x-input-label for="student_id" :value="__('Student ID')" />
-                <x-text-input id="student_id" class="block mt-1 w-full" type="text" name="student_id" :value="old('student_id')" required autofocus autocomplete="off" placeholder="e.g. 2026-0001" />
-                <x-input-error :messages="$errors->get('student_id')" class="mt-2" />
+                <x-text-input id="student_id" class="block mt-1 w-full" type="text" name="student_id" :value="old('student_id')" required autofocus autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" @if($errors->has('student_id')) aria-invalid="true" aria-describedby="student-id-error" @else aria-invalid="false" @endif />
+                <x-input-error id="student-id-error" :messages="$errors->get('student_id')" class="mt-2" />
             </div>
 
             <!-- Name -->
@@ -33,8 +33,8 @@
             <!-- Email Address -->
             <div>
                 <x-input-label for="email" :value="__('Email')" />
-                <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-                <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" @if($errors->has('email')) aria-invalid="true" aria-describedby="email-error" @else aria-invalid="false" @endif />
+                <x-input-error id="email-error" :messages="$errors->get('email')" class="mt-2" />
             </div>
 
             <!-- Password -->
@@ -43,8 +43,11 @@
                 <x-text-input id="password" class="block mt-1 w-full"
                                 type="password"
                                 name="password"
-                                required autocomplete="new-password" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                                minlength="8"
+                                enterkeyhint="next"
+                                required autocomplete="new-password" aria-describedby="password-hint" />
+                <p id="password-hint" class="field-hint">Use at least 8 characters.</p>
+                <x-input-error id="password-error" :messages="$errors->get('password')" class="mt-2" />
             </div>
 
             <!-- Confirm Password -->
@@ -59,7 +62,7 @@
             <!-- Student ID document -->
             <div class="pt-1">
                 <x-input-label for="document" :value="__('Student ID Document')" />
-                <p class="mt-0.5 text-xs leading-snug text-walnut-500 dark:text-walnut-300">
+                <p class="mt-0.5 text-xs leading-snug text-walnut-600">
                     Scan or upload a clear photo of your school ID. A librarian reviews it before your account is verified.
                 </p>
 
@@ -119,30 +122,28 @@
                 <x-input-error :messages="$errors->get('document')" class="mt-2" />
             </div>
 
-            <div class="flex items-center justify-between pt-2">
-                <a class="font-script text-2xl font-semibold leading-none text-[#71552f] underline decoration-[#a8844f]/60 underline-offset-4 transition hover:text-[#4a3013]" href="{{ route('login') }}">
+            <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                <a class="text-center font-script text-2xl font-semibold leading-none text-[#71552f] underline decoration-[#a8844f]/60 underline-offset-4 transition hover:text-[#4a3013] sm:text-left" href="{{ route('login') }}">
                     {{ __('Already registered?') }}
                 </a>
 
-                <x-primary-button>
+                <x-primary-button class="w-full justify-center sm:w-auto">
                     {{ __('Register') }}
                 </x-primary-button>
             </div>
         </form>
 
         <!-- Camera scanner -->
-        <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4"
-            role="dialog" aria-modal="true" aria-label="Scan student ID"
-            x-on:keydown.escape.window="open && closeScanner()">
-            <div class="absolute inset-0 bg-walnut-900/80 backdrop-blur-sm" x-on:click="closeScanner()"></div>
-
-            <div class="relative w-full max-w-lg overflow-hidden rounded-xl border border-parchment-300 bg-paper shadow-warm-lg">
+        <dialog x-ref="scannerPanel" closedby="any" aria-labelledby="scanner-title"
+            class="parchment-dialog w-full max-w-lg p-0"
+            x-on:close="open = false">
+            <div class="relative w-full overflow-hidden rounded-xl border border-parchment-300 bg-paper shadow-warm-lg">
                 <div class="flex items-center gap-2 border-b border-parchment-200 px-4 py-3">
                     <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brass-500/15 text-brass-700">
                         <x-icon name="camera" class="h-4 w-4" />
                     </span>
                     <div class="min-w-0">
-                        <h2 class="font-serif text-base font-semibold text-ink">Scan Student ID</h2>
+                        <h2 id="scanner-title" class="font-serif text-base font-semibold text-ink">Scan Student ID</h2>
                         <p class="text-xs text-walnut-500">Lay the ID flat and fill the frame with it.</p>
                     </div>
                     <button type="button" x-on:click="closeScanner()"
@@ -217,6 +218,6 @@
                     </p>
                 </div>
             </div>
-        </div>
+        </dialog>
     </div>
 </x-guest-layout>

@@ -1,10 +1,11 @@
 {{-- Mobile drawer backdrop --}}
-<div x-show="$store.ui.sidebarOpen" x-transition.opacity x-cloak
+<button type="button" tabindex="-1" aria-label="Close navigation menu"
+    x-show="$store.ui.sidebarOpen" x-transition.opacity x-cloak
     @click="$store.ui.sidebarOpen = false"
-    class="fixed inset-0 z-30 bg-walnut-950/60 backdrop-blur-sm lg:hidden"></div>
+    class="no-print fixed inset-0 z-30 cursor-default bg-walnut-950/60 backdrop-blur-sm lg:hidden"></button>
 
 <aside id="admin-sidebar"
-    class="sidebar-leather fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col text-white shadow-lg transition-transform duration-300 lg:translate-x-0"
+    class="no-print sidebar-leather fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col text-white shadow-lg transition-transform duration-300 lg:translate-x-0"
     :class="$store.ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
     aria-label="Administration navigation">
 

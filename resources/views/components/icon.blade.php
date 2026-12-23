@@ -89,6 +89,7 @@
             @break
 
         @case('close')
+        @case('x')
             <path d="M18 6 6 18M6 6l12 12" />
             @break
 
@@ -179,6 +180,22 @@
         @case('restore')
             <path d="M9 14 4 9l5-5" />
             <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+            @break
+
+        @case('receipt')
+            <path d="M5 3h14v18l-2.5-1.7L14 21l-2-1.7L10 21l-2.5-1.7L5 21Z" />
+            <path d="M9 8h6M9 12h6M9 16h4" />
+            @break
+
+        @case('info')
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 8h.01" />
+            @break
+
+        @case('printer')
+            <path d="M6 9V3h12v6" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" rx="1" />
             @break
 
         @default

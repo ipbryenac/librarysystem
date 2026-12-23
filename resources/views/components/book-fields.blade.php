@@ -159,19 +159,17 @@
 
 {{-- Camera scanner (progressive enhancement: shown by book-scan.js when the
      browser exposes the BarcodeDetector API). --}}
-<div id="isbn-scanner" class="parchment-backdrop" hidden>
-    <div class="parchment-dialog" role="dialog" aria-modal="true" aria-labelledby="isbn-scanner-title">
-        <button type="button" class="dialog-close" data-scan-close aria-label="Close">&times;</button>
+<dialog id="isbn-scanner" class="parchment-dialog" closedby="any" aria-labelledby="isbn-scanner-title">
+    <button type="button" class="dialog-close" data-scan-close aria-label="Close" autofocus>&times;</button>
 
-        <p class="dialog-kicker">Cataloging Desk</p>
-        <h2 id="isbn-scanner-title">Scan the barcode</h2>
-        <p class="dialog-lede">Hold the ISBN barcode inside the frame. The digits are read straight from the back cover.</p>
+    <p class="dialog-kicker">Cataloging Desk</p>
+    <h2 id="isbn-scanner-title">Scan the barcode</h2>
+    <p class="dialog-lede">Hold the ISBN barcode inside the frame. The digits are read straight from the back cover.</p>
 
-        <video data-scan-video class="mt-4 aspect-video w-full rounded-md bg-walnut-950 object-cover" playsinline muted></video>
-        <p class="isbn-note mt-3 hidden" data-scan-status role="status" aria-live="polite"></p>
+    <video data-scan-video class="mt-4 aspect-video w-full rounded-md bg-walnut-950 object-cover" playsinline muted></video>
+    <p class="isbn-note mt-3 hidden" data-scan-status role="status" aria-live="polite"></p>
 
-        <div class="mt-5 flex justify-end">
-            <button type="button" class="btn-cancel" data-scan-close>Cancel</button>
-        </div>
+    <div class="mt-5 flex justify-end">
+        <button type="button" class="btn-cancel" data-scan-close>Cancel</button>
     </div>
-</div>
+</dialog>

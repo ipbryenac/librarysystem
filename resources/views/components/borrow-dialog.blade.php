@@ -7,9 +7,8 @@
         data-borrow-trigger + data-book-id/data-book-title; behaviour lives in
         resources/js/borrow.js (loaded with app.js and the 3D catalog).
     --}}
-    <div id="borrow-dialog" class="parchment-backdrop" hidden>
-        <div class="parchment-dialog" role="dialog" aria-modal="true" aria-labelledby="borrow-dialog-title">
-            <button type="button" class="dialog-close" data-borrow-close aria-label="Close">&times;</button>
+    <dialog id="borrow-dialog" class="parchment-dialog" closedby="any" aria-labelledby="borrow-dialog-title">
+            <button type="button" class="dialog-close" data-borrow-close aria-label="Close" autofocus>&times;</button>
 
             <p class="dialog-kicker">Borrowing Desk</p>
             <h2 id="borrow-dialog-title">Request to Borrow</h2>
@@ -109,6 +108,5 @@
                     </button>
                 </div>
             </form>
-        </div>
-    </div>
+    </dialog>
 @endif

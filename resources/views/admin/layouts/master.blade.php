@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', "Keats' Library Collection")</title>
@@ -33,7 +34,7 @@
         x-effect="document.body.style.overflow = $store.ui.sidebarOpen ? 'hidden' : ''">
         @include('admin.layouts.sidebar')
 
-        <div class="flex min-h-screen flex-col lg:pl-72">
+        <div class="admin-shell flex min-h-screen flex-col lg:pl-72">
             @include('admin.layouts.navbar')
 
             <main class="page-enter mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

@@ -471,6 +471,7 @@ function initCatalogScene(canvas, data) {
     let hoveredGroup = null;
     let pointerDownAt = null;
     let selectedBook = null;
+    let detailReturnFocus = null;
 
     function setPointerFromEvent(event) {
         pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
@@ -544,6 +545,9 @@ function initCatalogScene(canvas, data) {
 
     function openPanel(book) {
         if (!panel) return;
+        detailReturnFocus = document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : canvas;
         selectedBook = book;
         set('detail-title', book.title);
         set('detail-author', book.author);
@@ -619,12 +623,22 @@ function initCatalogScene(canvas, data) {
         }
 
         panel.classList.remove('translate-x-full');
+        window.requestAnimationFrame(() => {
+            document.getElementById('detail-close')?.focus({ preventScroll: true });
+        });
     }
 
     function closePanel() {
         if (!panel) return;
         selectedBook = null;
         panel.classList.add('translate-x-full');
+
+        if (detailReturnFocus instanceof HTMLElement && detailReturnFocus.isConnected) {
+            detailReturnFocus.focus({ preventScroll: true });
+        } else if (canvas instanceof HTMLElement) {
+            canvas.focus({ preventScroll: true });
+        }
+        detailReturnFocus = null;
     }
 
     function set(id, text) {
@@ -661,6 +675,53 @@ function initCatalogScene(canvas, data) {
 
     const closeBtn = document.getElementById('detail-close');
     if (closeBtn) closeBtn.addEventListener('click', closePanel);
+
+    const indexPanel = document.getElementById('catalog-index');
+    const indexToggle = document.getElementById('catalog-index-toggle');
+    const indexClose = document.getElementById('catalog-index-close');
+    const indexSearch = document.getElementById('catalog-index-search');
+    let indexReturnFocus = null;
+
+    function openIndex() {
+        if (!indexPanel) return;
+        indexReturnFocus = document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : indexToggle;
+        indexPanel.classList.remove('hidden');
+        indexToggle?.setAttribute('aria-expanded', 'true');
+        window.requestAnimationFrame(() => {
+            indexSearch?.focus({ preventScroll: true });
+        });
+    }
+
+    function closeIndex() {
+        if (!indexPanel) return;
+        indexPanel.classList.add('hidden');
+        indexToggle?.setAttribute('aria-expanded', 'false');
+        if (indexReturnFocus instanceof HTMLElement && indexReturnFocus.isConnected) {
+            indexReturnFocus.focus({ preventScroll: true });
+        }
+        indexReturnFocus = null;
+    }
+
+    indexToggle?.addEventListener('click', openIndex);
+    indexClose?.addEventListener('click', closeIndex);
+    indexSearch?.addEventListener('input', () => {
+        const query = indexSearch.value.trim().toLowerCase();
+        document.querySelectorAll('[data-index-row]').forEach((row) => {
+            row.hidden = query !== '' && !row.dataset.indexText.includes(query);
+        });
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && indexPanel && !indexPanel.classList.contains('hidden')) {
+            event.preventDefault();
+            closeIndex();
+        } else if (event.key === 'Escape' && !panel?.classList.contains('translate-x-full')) {
+            event.preventDefault();
+            closePanel();
+        }
+    });
 
     /* ---------------- Search / filter ---------------- */
 

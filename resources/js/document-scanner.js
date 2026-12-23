@@ -26,14 +26,29 @@ Alpine.data('documentScanner', () => ({
     fileSize: '',
     objectUrl: null,
     stream: null,
+    lastFocus: null,
 
     openScanner() {
+        this.lastFocus = document.activeElement;
         this.error = '';
         this.captured = false;
         this.capturedImage = null;
         this.open = true;
 
-        this.$nextTick(() => this.startCamera());
+        this.$nextTick(() => {
+            const panel = this.$refs.scannerPanel;
+            if (panel && !panel.open) {
+                panel.showModal();
+            }
+            this.startCamera();
+        });
+    },
+
+    closeDialog() {
+        const panel = this.$refs.scannerPanel;
+        if (panel?.open) {
+            panel.close();
+        }
     },
 
     async startCamera() {
@@ -151,15 +166,21 @@ Alpine.data('documentScanner', () => ({
                 this.captured = false;
                 this.capturedImage = null;
                 this.open = false;
+                this.closeDialog();
             }
         }, 'image/jpeg', 0.92);
     },
 
     closeScanner() {
+        const wasOpen = this.open;
         this.stopCamera();
         this.open = false;
         this.captured = false;
         this.capturedImage = null;
+
+        if (wasOpen) {
+            this.closeDialog();
+        }
     },
 
     onFileChange(event) {
@@ -185,8 +206,13 @@ Alpine.data('documentScanner', () => ({
         this.attached = true;
 
         // A file chosen from inside the scanner replaces the camera view.
+        const wasOpen = this.open;
         this.stopCamera();
         this.open = false;
+
+        if (wasOpen) {
+            this.closeDialog();
+        }
     },
 
     attachFile(file, capturedPreview = null) {

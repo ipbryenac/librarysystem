@@ -1,5 +1,5 @@
 <header x-data="{ mobSearch: false }"
-    class="sticky top-0 z-20 border-b border-parchment-200 bg-parchment-50/85 backdrop-blur dark:border-walnut-800 dark:bg-walnut-950/85">
+    class="no-print sticky top-0 z-20 border-b border-parchment-200 bg-parchment-50/85 backdrop-blur dark:border-walnut-800 dark:bg-walnut-950/85">
     <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
 
         {{-- Mobile menu --}}
@@ -17,7 +17,8 @@
                     <x-icon name="search" class="h-4 w-4" />
                 </span>
                 <input type="search" name="search" value="{{ request('search') }}"
-                    placeholder="Search the shelves — title, author, ISBN…"
+                    aria-label="Search books"
+                    placeholder="Search by title, author, or ISBN"
                     class="input w-72 pl-9 xl:w-96" />
             </div>
         </form>
@@ -47,7 +48,7 @@
             <div class="relative" x-data="dropdown" @click.outside="close()">
                 <button type="button" @click="toggle()"
                     class="flex items-center gap-2 rounded-full border border-parchment-200 bg-paper py-1 pl-1 pr-2.5 transition hover:border-parchment-300 dark:border-walnut-700 dark:bg-walnut-900">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-full bg-brass-600 font-serif text-sm font-semibold text-parchment-50">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-full bg-brass-700 font-serif text-sm font-semibold text-parchment-50">
                         {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
                     </span>
                     <span class="hidden text-xs font-medium text-walnut-700 sm:block dark:text-parchment-200">
@@ -96,7 +97,8 @@
     <div x-show="mobSearch" x-cloak x-transition class="border-t border-parchment-200 px-4 py-3 dark:border-walnut-800 md:hidden">
         <form action="{{ route('book.index') }}" method="GET" class="flex gap-2">
             <input type="search" name="search" value="{{ request('search') }}"
-                placeholder="Search title, author, ISBN…" class="input flex-1" />
+                aria-label="Search books"
+                placeholder="Search by title, author, or ISBN" class="input flex-1" />
             <button type="submit" class="btn btn-primary">Search</button>
         </form>
     </div>

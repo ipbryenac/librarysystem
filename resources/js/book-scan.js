@@ -190,11 +190,11 @@ if (form && field) {
         }
 
         video.srcObject = null;
-        overlay.hidden = true;
+        if (overlay.open) overlay.close();
     };
 
     const startScanner = async () => {
-        overlay.hidden = false;
+        if (!overlay.open) overlay.showModal();
         scanStatus.classList.add('hidden');
 
         try {
@@ -251,11 +251,6 @@ if (form && field) {
     closeButtons.forEach((button) => button.addEventListener('click', stopScanner));
     overlay.addEventListener('click', (event) => {
         if (event.target === overlay) {
-            stopScanner();
-        }
-    });
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !overlay.hidden) {
             stopScanner();
         }
     });

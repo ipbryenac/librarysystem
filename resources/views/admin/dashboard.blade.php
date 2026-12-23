@@ -13,21 +13,12 @@ Library | Dashboard
     $barMax = max(1, (int) $monthlyBorrowed->max(), (int) $monthlyReturned->max());
 
     $stats = [
-        ['label' => 'Total Books', 'value' => $totalBooks, 'hint' => number_format($availableBooks) . ' copies available', 'icon' => 'book', 'tone' => 'brass'],
-        ['label' => 'Students', 'value' => $totalStudents, 'hint' => 'Registered borrowers', 'icon' => 'users', 'tone' => 'walnut'],
-        ['label' => 'Active Loans', 'value' => $activeLoans, 'hint' => 'Currently checked out', 'icon' => 'swap', 'tone' => 'clay'],
-        ['label' => 'Overdue', 'value' => $overdueLoans, 'hint' => 'Past due date', 'icon' => 'alert', 'tone' => 'burgundy'],
-        ['label' => 'Returned', 'value' => $returnedLoans, 'hint' => 'Completed loans', 'icon' => 'check', 'tone' => 'moss'],
-        ['label' => 'Categories', 'value' => $totalCategories, 'hint' => 'Catalog sections', 'icon' => 'tag', 'tone' => 'ink'],
-    ];
-
-    $tones = [
-        'brass' => 'bg-brass-500/10 text-brass-700 dark:bg-brass-500/15 dark:text-brass-300',
-        'walnut' => 'bg-walnut-500/10 text-walnut-600 dark:bg-walnut-400/15 dark:text-parchment-200',
-        'clay' => 'bg-clay-500/10 text-clay-600 dark:bg-clay-500/15 dark:text-clay-300',
-        'moss' => 'bg-moss-500/10 text-moss-700 dark:bg-moss-500/15 dark:text-moss-400',
-        'burgundy' => 'bg-burgundy-500/10 text-burgundy-600 dark:bg-burgundy-500/15 dark:text-burgundy-400',
-        'ink' => 'bg-ink/10 text-ink-soft dark:bg-parchment-200/10 dark:text-parchment-200',
+        ['label' => 'Total Books', 'value' => $totalBooks, 'hint' => number_format($availableBooks) . ' copies available'],
+        ['label' => 'Students', 'value' => $totalStudents, 'hint' => 'Registered borrowers'],
+        ['label' => 'Active Loans', 'value' => $activeLoans, 'hint' => 'Currently checked out'],
+        ['label' => 'Overdue', 'value' => $overdueLoans, 'hint' => 'Past due date'],
+        ['label' => 'Returned', 'value' => $returnedLoans, 'hint' => 'Completed loans'],
+        ['label' => 'Categories', 'value' => $totalCategories, 'hint' => 'Catalog sections'],
     ];
 @endphp
 
@@ -42,7 +33,7 @@ Library | Dashboard
                 <span>Library</span>
             </div>
             <h1 class="page-title">Library Management</h1>
-            <p class="page-sub">The reading room at a glance — collection, borrowers and circulation.</p>
+            <p class="page-sub">The reading room at a glance: collection, borrowers and circulation.</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('book.create') }}" class="btn btn-secondary">
@@ -80,22 +71,17 @@ Library | Dashboard
 
     {{-- Stats + category donut -------------------------------------- --}}
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-2 xl:grid-cols-3">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:col-span-2 xl:grid-cols-3">
             @foreach ($stats as $stat)
                 <div class="card">
-                    <div class="card-body flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-walnut-400 dark:text-walnut-300">
-                                {{ $stat['label'] }}
-                            </p>
-                            <p class="mt-1 font-serif text-3xl font-semibold text-ink dark:text-parchment-50">
-                                {{ number_format($stat['value']) }}
-                            </p>
-                            <p class="mt-1 truncate text-xs text-walnut-400 dark:text-walnut-300">{{ $stat['hint'] }}</p>
-                        </div>
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $tones[$stat['tone']] }}">
-                            <x-icon :name="$stat['icon']" class="h-5 w-5" />
-                        </span>
+                    <div class="card-body">
+                        <p class="text-sm font-medium text-walnut-500 dark:text-walnut-300">
+                            {{ $stat['label'] }}
+                        </p>
+                        <p class="mt-1 font-serif text-2xl font-semibold text-ink sm:text-3xl dark:text-parchment-50">
+                            {{ number_format($stat['value']) }}
+                        </p>
+                        <p class="mt-1 text-xs text-walnut-500 dark:text-walnut-300">{{ $stat['hint'] }}</p>
                     </div>
                 </div>
             @endforeach
@@ -113,8 +99,8 @@ Library | Dashboard
                 @if ($categoryBreakdown->isEmpty())
                     <p class="py-10 text-center text-sm text-walnut-400 dark:text-walnut-300">No categories yet.</p>
                 @else
-                    <div class="flex items-center gap-5">
-                        <svg viewBox="0 0 120 120" class="h-36 w-36 shrink-0" role="img" aria-label="Books by category">
+                    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+                        <svg viewBox="0 0 120 120" class="mx-auto h-36 w-36 shrink-0 sm:mx-0" role="img" aria-label="Books by category">
                             <g transform="rotate(-90 60 60)">
                                 <circle cx="60" cy="60" r="42" fill="none" stroke-width="14"
                                     class="stroke-parchment-200 dark:stroke-walnut-800" />
@@ -137,11 +123,11 @@ Library | Dashboard
 
                         <ul class="min-w-0 flex-1 space-y-2">
                             @foreach ($categoryBreakdown as $i => $category)
-                                <li class="flex items-center gap-2 text-sm">
-                                    <span class="h-2.5 w-2.5 shrink-0 rounded-full"
+                                <li class="flex items-start gap-2 text-sm">
+                                    <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
                                         style="background-color: {{ $donutPalette[$i % count($donutPalette)] }}"></span>
-                                    <span class="truncate text-walnut-700 dark:text-parchment-200">{{ $category->name }}</span>
-                                    <span class="ml-auto font-medium text-walnut-400 dark:text-walnut-300">{{ $category->books_count }}</span>
+                                    <span class="break-words text-walnut-700 dark:text-parchment-200">{{ $category->name }}</span>
+                                    <span class="ml-auto shrink-0 pl-2 font-medium text-walnut-500 dark:text-walnut-300">{{ $category->books_count }}</span>
                                 </li>
                             @endforeach
                         </ul>
@@ -164,8 +150,8 @@ Library | Dashboard
                     @forelse ($newArrivals as $book)
                         <li class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-ink dark:text-parchment-100">{{ $book->name }}</p>
-                                <p class="truncate text-xs text-walnut-400 dark:text-walnut-300">
+                                <p class="break-words text-sm font-medium text-ink dark:text-parchment-100">{{ $book->name }}</p>
+                                <p class="break-words text-xs text-walnut-500 dark:text-walnut-300">
                                     by {{ $book->author }} &middot; {{ $book->category->name ?? 'Uncategorized' }}
                                 </p>
                             </div>
@@ -190,35 +176,49 @@ Library | Dashboard
                     <h2 class="card-title">Monthly Circulation</h2>
                     <p class="card-subtitle">Borrowed vs returned &middot; last 6 months</p>
                 </div>
-                <div class="flex items-center gap-3 text-[11px] text-walnut-400 dark:text-walnut-300">
-                    <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brass-500"></span>Borrowed</span>
-                    <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-clay-500"></span>Returned</span>
-                </div>
             </div>
             <div class="card-body">
-                <div class="flex h-48 items-end justify-between gap-3">
-                    @forelse ($monthlyLabels as $i => $label)
-                        @php
-                            $borrowed = (int) ($monthlyBorrowed[$i] ?? 0);
-                            $returned = (int) ($monthlyReturned[$i] ?? 0);
-                            $borrowedH = max(4, round($borrowed / $barMax * 100));
-                            $returnedH = max(4, round($returned / $barMax * 100));
-                        @endphp
-                        <div class="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                            <div class="flex h-full w-full items-end justify-center gap-1">
-                                <div class="w-2.5 rounded-t bg-brass-500/85 dark:bg-brass-400/80"
-                                    style="height: {{ $borrowedH }}%"
-                                    title="{{ $label }}: {{ $borrowed }} borrowed"></div>
-                                <div class="w-2.5 rounded-t bg-clay-500/80 dark:bg-clay-400/80"
-                                    style="height: {{ $returnedH }}%"
-                                    title="{{ $label }}: {{ $returned }} returned"></div>
-                            </div>
-                            <span class="text-[10px] uppercase tracking-wider text-walnut-400 dark:text-walnut-300">{{ $label }}</span>
-                        </div>
-                    @empty
-                        <p class="w-full self-center text-center text-sm text-walnut-400 dark:text-walnut-300">No circulation data yet.</p>
-                    @endforelse
-                </div>
+                @if ($monthlyLabels->isEmpty())
+                    <p class="py-10 text-center text-sm text-walnut-500 dark:text-walnut-300">No circulation data yet.</p>
+                @else
+                    <table class="w-full border-collapse text-sm">
+                        <caption class="sr-only">Borrowed and returned books over the last 6 months</caption>
+                        <thead>
+                            <tr class="text-left text-xs font-semibold text-walnut-500 dark:text-walnut-300">
+                                <th scope="col" class="pb-2 pr-2">Month</th>
+                                <th scope="col" class="pb-2 pr-2">Borrowed</th>
+                                <th scope="col" class="pb-2">Returned</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-parchment-200/70 dark:divide-walnut-800">
+                            @foreach ($monthlyLabels as $i => $label)
+                                @php
+                                    $borrowed = (int) ($monthlyBorrowed[$i] ?? 0);
+                                    $returned = (int) ($monthlyReturned[$i] ?? 0);
+                                @endphp
+                                <tr>
+                                    <th scope="row" class="py-2 pr-2 text-left text-xs font-medium text-walnut-600 dark:text-parchment-200">{{ $label }}</th>
+                                    <td class="py-2 pr-2">
+                                        <div class="flex items-center gap-2">
+                                            <div class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-parchment-200/70 dark:bg-walnut-800">
+                                                <div class="h-full rounded-full bg-brass-500 dark:bg-brass-400" style="width: {{ round($borrowed / $barMax * 100) }}%"></div>
+                                            </div>
+                                            <span class="w-6 shrink-0 text-right text-xs font-medium tabular-nums text-walnut-700 dark:text-parchment-200">{{ $borrowed }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-2">
+                                        <div class="flex items-center gap-2">
+                                            <div class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-parchment-200/70 dark:bg-walnut-800">
+                                                <div class="h-full rounded-full bg-clay-500 dark:bg-clay-400" style="width: {{ round($returned / $barMax * 100) }}%"></div>
+                                            </div>
+                                            <span class="w-6 shrink-0 text-right text-xs font-medium tabular-nums text-walnut-700 dark:text-parchment-200">{{ $returned }}</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @endif
             </div>
         </div>
 
@@ -232,14 +232,15 @@ Library | Dashboard
                     @forelse ($overdueTransactions as $overdue)
                         <li class="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-ink dark:text-parchment-100">
+                                <p class="break-words text-sm font-medium text-ink dark:text-parchment-100">
                                     {{ $overdue->student ? $overdue->student->firstname . ' ' . $overdue->student->lastname : 'Unknown Student' }}
                                 </p>
-                                <p class="truncate text-xs text-walnut-400 dark:text-walnut-300">
+                                <p class="break-words text-xs text-walnut-500 dark:text-walnut-300">
                                     &ldquo;{{ $overdue->book->name ?? 'Deleted Book' }}&rdquo; &middot; Due {{ $overdue->due_date?->format('M d, Y') }}
                                 </p>
                             </div>
-                            <form action="{{ route('transaction.return', $overdue->id) }}" method="POST" class="shrink-0">
+                            <form action="{{ route('transaction.return', $overdue->id) }}" method="POST" class="shrink-0"
+                                data-confirm="Mark this book as returned?" data-confirm-ok="Mark returned">
                                 @csrf
                                 <button type="submit" class="btn btn-soft-success btn-sm" title="Mark as Returned">
                                     <x-icon name="check" class="h-3.5 w-3.5" />
@@ -262,7 +263,8 @@ Library | Dashboard
             <a href="{{ route('transaction.index') }}" class="btn btn-soft-primary btn-sm">Manage All Transactions</a>
         </div>
         <div class="card-body">
-            <div class="table-wrap">
+            <p class="mb-2 text-xs text-walnut-500 sm:hidden dark:text-walnut-300">Swipe the table sideways to see all columns.</p>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Recent loans table">
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -278,12 +280,12 @@ Library | Dashboard
                     <tbody>
                         @forelse ($recentTransactions as $txn)
                             <tr>
-                                <td class="cell-strong">{{ $txn->txn_no }}</td>
-                                <td>{{ $txn->date_borrowed?->format('Y-m-d') ?? $txn->date_borrowed }}</td>
+                                <td class="cell-strong whitespace-nowrap font-mono text-xs">{{ $txn->txn_no }}</td>
+                                <td class="whitespace-nowrap">{{ $txn->date_borrowed?->format('Y-m-d') ?? $txn->date_borrowed }}</td>
                                 <td>{{ $txn->book->name ?? 'Archived Book' }}</td>
                                 <td>{{ $txn->student ? $txn->student->firstname . ' ' . $txn->student->lastname : 'N/A' }}</td>
-                                <td>{{ $txn->due_date?->format('Y-m-d') ?? $txn->due_date }}</td>
-                                <td>
+                                <td class="whitespace-nowrap">{{ $txn->due_date?->format('Y-m-d') ?? $txn->due_date }}</td>
+                                <td class="whitespace-nowrap">
                                     @if ($txn->status === 'Returned')
                                         <span class="badge badge-success">Returned</span>
                                     @elseif ($txn->status === 'Overdue')
@@ -292,11 +294,12 @@ Library | Dashboard
                                         <span class="badge badge-warning">Borrowed</span>
                                     @endif
                                 </td>
-                                <td class="text-right">
+                                <td class="whitespace-nowrap text-right">
                                     @if (!$txn->isReturned())
-                                        <form action="{{ route('transaction.return', $txn->id) }}" method="POST" class="inline">
+                                        <form action="{{ route('transaction.return', $txn->id) }}" method="POST" class="inline"
+                                            data-confirm="Mark this book as returned?" data-confirm-ok="Mark returned">
                                             @csrf
-                                            <button type="submit" class="btn btn-soft-success btn-sm">Mark Returned</button>
+                                            <button type="submit" class="btn btn-soft-success btn-sm whitespace-nowrap">Mark Returned</button>
                                         </form>
                                     @else
                                         <span class="text-xs text-walnut-400 dark:text-walnut-300">

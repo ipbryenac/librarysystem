@@ -6,20 +6,18 @@
         resources/js/parchment-confirm.js (loaded with app.js) and only
         submitted when the reader confirms here.
     --}}
-    <div id="parchment-confirm" class="parchment-backdrop" hidden>
-        <div class="parchment-dialog" role="alertdialog" aria-modal="true" aria-labelledby="parchment-confirm-title">
-            <button type="button" class="dialog-close" data-confirm-close aria-label="Close">&times;</button>
+    <dialog id="parchment-confirm" class="parchment-dialog" closedby="any" aria-labelledby="parchment-confirm-title">
+        <button type="button" class="dialog-close" data-confirm-close aria-label="Close" autofocus>&times;</button>
 
-            <p class="dialog-kicker">At the Desk</p>
-            <h2 id="parchment-confirm-title">Please confirm</h2>
-            <p class="dialog-lede" data-confirm-message></p>
+        <p class="dialog-kicker">At the Desk</p>
+        <h2 id="parchment-confirm-title">Please confirm</h2>
+        <p class="dialog-lede" data-confirm-message></p>
 
-            <div class="dialog-rule" aria-hidden="true"></div>
+        <div class="dialog-rule" aria-hidden="true"></div>
 
-            <div class="mt-5 flex items-center justify-between gap-3">
-                <button type="button" class="btn-cancel" data-confirm-cancel>Never mind</button>
-                <button type="button" class="btn-submit" data-confirm-ok>Confirm</button>
-            </div>
+        <div class="mt-5 flex items-center justify-between gap-3">
+            <button type="button" class="btn-cancel" data-confirm-cancel>Never mind</button>
+            <button type="button" class="btn-submit" data-confirm-ok>Confirm</button>
         </div>
-    </div>
+    </dialog>
 @endif

@@ -108,20 +108,19 @@ function initBorrowDialog() {
 
         setDefaultPickupDate();
         syncCustomField();
-        dialog.hidden = false;
-        document.body.style.overflow = 'hidden';
+        if (!dialog.open) {
+            dialog.showModal();
+        }
 
-        const focusTarget = form.querySelector('input[name="loan_length"]:checked') ?? dialog.querySelector('[data-borrow-close]');
+        const focusTarget = dialog.querySelector('[data-borrow-close]');
         focusTarget?.focus({ preventScroll: true });
     }
 
     function close() {
-        dialog.hidden = true;
-        document.body.style.overflow = '';
-
-        if (lastFocused instanceof HTMLElement) {
-            lastFocused.focus({ preventScroll: true });
+        if (dialog.open) {
+            dialog.close();
         }
+        lastFocused = null;
     }
 
     // Triggers are delegated so dynamically updated panels (3D catalog) work.
@@ -139,11 +138,20 @@ function initBorrowDialog() {
         }
     });
 
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !dialog.hidden) {
-            close();
-        }
-    });
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (event) => {
+            const rect = dialog.getBoundingClientRect();
+            pressedOutside = event.clientX < rect.left || event.clientX > rect.right
+                || event.clientY < rect.top || event.clientY > rect.bottom;
+        });
+        dialog.addEventListener('pointerup', (event) => {
+            const rect = dialog.getBoundingClientRect();
+            const releasedOutside = event.clientX < rect.left || event.clientX > rect.right
+                || event.clientY < rect.top || event.clientY > rect.bottom;
+            if (pressedOutside && releasedOutside) close();
+        });
+    }
 
     radios.forEach((radio) => radio.addEventListener('change', syncCustomField));
     customInput?.addEventListener('input', () => updateDue());

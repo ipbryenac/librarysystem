@@ -5,11 +5,11 @@
                 <p class="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-walnut-400 dark:text-walnut-300">
                     Student Portal
                 </p>
-                <h2 class="font-serif text-2xl font-semibold leading-tight text-ink dark:text-parchment-50">
+                <h1 class="font-serif text-2xl font-semibold leading-tight text-ink dark:text-parchment-50">
                     {{ __("Keats' Library Collection") }}
-                </h2>
+                </h1>
                 <p class="mt-1 text-sm text-walnut-500 dark:text-walnut-200">
-                    Welcome back, {{ $user->name }}
+                    Signed in as {{ $user->name }}
                     @if($student)
                         &middot; ID: {{ $student->student_id }}
                         @if($student->course)
@@ -24,7 +24,7 @@
             <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                 <div class="inline-flex items-center gap-1 rounded-full border border-parchment-300 bg-paper p-1 text-xs dark:border-walnut-700 dark:bg-walnut-900"
                     role="group" aria-label="Choose how to browse the shelves">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-brass-600 px-3 py-1.5 font-semibold text-parchment-50">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-brass-700 px-3 py-1.5 font-semibold text-parchment-50">
                         <x-icon name="book" class="h-3.5 w-3.5" />
                         Card view
                     </span>
@@ -75,38 +75,38 @@
             @endif
 
             <!-- Summary Cards -->
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-4">
                 <div class="card">
                     <div class="card-body">
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-walnut-400 dark:text-walnut-300">Currently Borrowed</p>
-                        <p class="mt-1 font-serif text-3xl font-semibold text-brass-700 dark:text-brass-300">{{ $activeLoansCount }}</p>
-                        <p class="mt-1 text-xs text-walnut-400 dark:text-walnut-300">Active books checked out</p>
+                        <p class="text-sm font-medium text-walnut-500 dark:text-walnut-300">Currently Borrowed</p>
+                        <p class="mt-1 font-serif text-2xl font-semibold text-brass-700 sm:text-3xl dark:text-brass-300">{{ $activeLoansCount }}</p>
+                        <p class="mt-1 text-xs text-walnut-500 dark:text-walnut-300">Active books checked out</p>
                     </div>
                 </div>
 
                 <div class="card">
                     <div class="card-body">
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-walnut-400 dark:text-walnut-300">Overdue Books</p>
-                        <p class="mt-1 font-serif text-3xl font-semibold {{ $overdueCount > 0 ? 'text-burgundy-600 dark:text-burgundy-400' : 'text-ink dark:text-parchment-50' }}">
+                        <p class="text-sm font-medium text-walnut-500 dark:text-walnut-300">Overdue Books</p>
+                        <p class="mt-1 font-serif text-2xl font-semibold sm:text-3xl {{ $overdueCount > 0 ? 'text-burgundy-600 dark:text-burgundy-300' : 'text-ink dark:text-parchment-50' }}">
                             {{ $overdueCount }}
                         </p>
-                        <p class="mt-1 text-xs text-walnut-400 dark:text-walnut-300">Past due date</p>
+                        <p class="mt-1 text-xs text-walnut-500 dark:text-walnut-300">Past due date</p>
                     </div>
                 </div>
 
                 <div class="card">
                     <div class="card-body">
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-walnut-400 dark:text-walnut-300">Books Returned</p>
-                        <p class="mt-1 font-serif text-3xl font-semibold text-moss-600 dark:text-moss-400">{{ $returnedCount }}</p>
-                        <p class="mt-1 text-xs text-walnut-400 dark:text-walnut-300">Completed borrow history</p>
+                        <p class="text-sm font-medium text-walnut-500 dark:text-walnut-300">Books Returned</p>
+                        <p class="mt-1 font-serif text-2xl font-semibold text-moss-600 sm:text-3xl dark:text-moss-300">{{ $returnedCount }}</p>
+                        <p class="mt-1 text-xs text-walnut-500 dark:text-walnut-300">Completed borrow history</p>
                     </div>
                 </div>
 
                 <div class="card">
                     <div class="card-body">
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-walnut-400 dark:text-walnut-300">Pending Requests</p>
-                        <p class="mt-1 font-serif text-3xl font-semibold text-brass-700 dark:text-brass-300">{{ $pendingReservations->count() }}</p>
-                        <p class="mt-1 text-xs text-walnut-400 dark:text-walnut-300">Awaiting librarian checkout</p>
+                        <p class="text-sm font-medium text-walnut-500 dark:text-walnut-300">Pending Requests</p>
+                        <p class="mt-1 font-serif text-2xl font-semibold text-brass-700 sm:text-3xl dark:text-brass-300">{{ $pendingReservations->count() }}</p>
+                        <p class="mt-1 text-xs text-walnut-500 dark:text-walnut-300">Awaiting librarian checkout</p>
                     </div>
                 </div>
             </div>
@@ -119,7 +119,8 @@
                         <p class="card-subtitle">These books are reserved for you. Present the claim slip at the desk to check them out.</p>
                     </div>
                     <div class="card-body">
-                        <div class="table-wrap">
+                        <p class="mb-2 text-xs text-walnut-500 sm:hidden dark:text-walnut-300">Swipe the table sideways to see all columns.</p>
+                        <div class="table-wrap" tabindex="0" role="region" aria-label="Pending requests table">
                             <table class="data-table">
                                 <thead>
                                     <tr>
@@ -140,7 +141,7 @@
                                             <td>{{ $res->book->author ?? '—' }}</td>
                                             <td class="whitespace-nowrap">{{ $res->loan_length_label }}</td>
                                             <td class="whitespace-nowrap text-xs">{{ $res->pickup_label }}</td>
-                                            <td class="whitespace-nowrap text-xs text-burgundy-600 dark:text-burgundy-400">{{ $res->expires_at?->format('M d, Y H:i') }}</td>
+                                            <td class="whitespace-nowrap text-xs text-burgundy-600 dark:text-burgundy-300">{{ $res->expires_at?->format('M d, Y H:i') }}</td>
                                             <td>
                                                 <div class="flex items-center justify-end gap-1.5">
                                                     <a href="{{ route('student.reservation.slip', $res->id) }}"
@@ -167,69 +168,6 @@
                 </div>
             @endif
 
-            <!-- Borrow History -->
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">My Borrowed Books &amp; History</h3>
-                </div>
-                <div class="card-body">
-                    @if(!$student)
-                        <div class="alert alert-warning">
-                            <x-icon name="alert" class="mt-0.5 h-4 w-4 shrink-0" />
-                            <span>Your account is not linked to a student library profile yet. Please contact the librarian.</span>
-                        </div>
-                    @elseif($transactions->isEmpty())
-                        <p class="py-6 text-center text-sm text-walnut-400 dark:text-walnut-300">You have not borrowed any books yet.</p>
-                    @else
-                        <div class="table-wrap">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>TXN #</th>
-                                        <th>Book Title</th>
-                                        <th>Author</th>
-                                        <th>Borrowed</th>
-                                        <th>Due Date</th>
-                                        <th>Returned</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($transactions as $txn)
-                                        <tr>
-                                            <td class="whitespace-nowrap font-mono text-xs">{{ $txn->txn_no }}</td>
-                                            <td class="cell-strong">{{ $txn->book->name ?? 'Archived Book' }}</td>
-                                            <td>{{ $txn->book->author ?? '—' }}</td>
-                                            <td class="whitespace-nowrap text-xs">{{ $txn->date_borrowed?->format('M d, Y') ?? $txn->date_borrowed }}</td>
-                                            <td class="whitespace-nowrap text-xs">{{ $txn->due_date?->format('M d, Y') ?? $txn->due_date }}</td>
-                                            <td class="whitespace-nowrap text-xs">{{ $txn->return_date?->format('M d, Y') ?? '—' }}</td>
-                                            <td>
-                                                @if($txn->status === 'Returned')
-                                                    <span class="badge badge-success">Returned</span>
-                                                @elseif($txn->status === 'Overdue')
-                                                    <span class="badge badge-danger">Overdue</span>
-                                                @else
-                                                    <span class="badge badge-warning">Borrowed</span>
-                                                @endif
-                                                @if($txn->fineAmount() > 0)
-                                                    <span class="mt-1 block text-xs font-semibold text-burgundy-600 dark:text-burgundy-400">
-                                                        Fine {{ $txn->formattedFine() }} ({{ $txn->overdueDays() }} {{ Str::plural('day', $txn->overdueDays()) }} overdue)
-                                                    </span>
-                                                @endif
-                                                @if($txn->reservation)
-                                                    <a href="{{ route('student.reservation.receipt', $txn->reservation->id) }}"
-                                                        class="ml-1 text-xs font-semibold text-brass-700 underline-offset-2 hover:underline dark:text-brass-300">Receipt</a>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
-                </div>
-            </div>
-
             <!-- Library Catalog -->
             <div class="card">
                 <div class="card-header">
@@ -239,7 +177,8 @@
                     </div>
 
                     <form method="GET" action="{{ route('student.dashboard') }}" class="flex flex-wrap items-center gap-2">
-                        <input type="text" name="search" value="{{ $search }}" placeholder="Search title, author, ISBN…" class="input w-56">
+                        <label for="catalog-search" class="sr-only">Search the catalog</label>
+                        <input id="catalog-search" type="text" name="search" value="{{ $search }}" placeholder="Search title, author, ISBN…" class="input w-56">
                         <x-category-filter :categories="$categories" :selected="$categoryIds" />
                         <button type="submit" class="btn btn-primary btn-sm">Search</button>
                         @if($search !== '' || !empty($categoryIds))
@@ -327,6 +266,69 @@
                                     @endif
                                 </div>
                             @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Borrow History -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">My Borrowed Books &amp; History</h3>
+                </div>
+                <div class="card-body">
+                    @if(!$student)
+                        <div class="alert alert-warning">
+                            <x-icon name="alert" class="mt-0.5 h-4 w-4 shrink-0" />
+                            <span>Your account is not linked to a student library profile yet. Please contact the librarian.</span>
+                        </div>
+                    @elseif($transactions->isEmpty())
+                        <p class="py-6 text-center text-sm text-walnut-400 dark:text-walnut-300">You have not borrowed any books yet.</p>
+                    @else
+                        <div class="table-wrap" tabindex="0" role="region" aria-label="Borrowing history table">
+                            <table class="data-table table-stack">
+                                <thead>
+                                    <tr>
+                                        <th>TXN #</th>
+                                        <th>Book Title</th>
+                                        <th>Author</th>
+                                        <th>Borrowed</th>
+                                        <th>Due Date</th>
+                                        <th>Returned</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($transactions as $txn)
+                                        <tr>
+                                            <td data-label="TXN #" class="whitespace-nowrap font-mono text-xs">{{ $txn->txn_no }}</td>
+                                            <td data-label="Book" class="cell-strong">{{ $txn->book->name ?? 'Archived Book' }}</td>
+                                            <td data-label="Author">{{ $txn->book->author ?? '—' }}</td>
+                                            <td data-label="Borrowed" class="whitespace-nowrap text-xs">{{ $txn->date_borrowed?->format('M d, Y') ?? $txn->date_borrowed }}</td>
+                                            <td data-label="Due" class="whitespace-nowrap text-xs">{{ $txn->due_date?->format('M d, Y') ?? $txn->due_date }}</td>
+                                            <td data-label="Returned" class="whitespace-nowrap text-xs">{{ $txn->return_date?->format('M d, Y') ?? '—' }}</td>
+                                            <td data-label="Status">
+                                                @if($txn->status === 'Returned')
+                                                    <span class="badge badge-success">Returned</span>
+                                                @elseif($txn->status === 'Overdue')
+                                                    <span class="badge badge-danger">Overdue</span>
+                                                @else
+                                                    <span class="badge badge-warning">Borrowed</span>
+                                                @endif
+                                                @if($txn->fineAmount() > 0)
+                                                    <span class="mt-1 block text-xs font-semibold text-burgundy-600 dark:text-burgundy-300">
+                                                        Fine {{ $txn->formattedFine() }} ({{ $txn->overdueDays() }} {{ Str::plural('day', $txn->overdueDays()) }} overdue)
+                                                    </span>
+                                                @endif
+                                                @if($txn->reservation)
+                                                    <a href="{{ route('student.reservation.receipt', $txn->reservation->id) }}"
+                                                        class="mt-1 inline-flex min-h-11 items-center rounded px-2 text-xs font-semibold sm:min-h-6 sm:px-1 text-brass-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-500/60 dark:text-brass-300">Receipt</a>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         </div>
                     @endif
                 </div>

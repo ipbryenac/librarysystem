@@ -20,7 +20,7 @@
 <body class="h-screen overflow-hidden bg-walnut-950 text-parchment-100 antialiased">
 
     {{-- WebGL scene target (resources/js/3d/catalog.js) --}}
-    <canvas id="catalog-canvas" class="fixed inset-0 h-full w-full touch-none"></canvas>
+    <canvas id="catalog-canvas" class="fixed inset-0 h-full w-full touch-none" tabindex="-1" aria-label="Interactive 3D library catalog"></canvas>
 
     {{-- Top HUD bar --}}
     <header class="fixed inset-x-0 top-0 z-30 flex items-center gap-2 border-b border-white/10 bg-walnut-950/80 px-4 py-3 backdrop-blur sm:gap-4 sm:px-6">
@@ -74,6 +74,11 @@
                 class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/15 bg-white/5 text-parchment-200 transition hover:bg-white/10">
                 <x-icon name="settings" class="h-4 w-4" />
             </a>
+            <button id="catalog-index-toggle" type="button"
+                aria-controls="catalog-index" aria-expanded="false"
+                class="inline-flex h-8 items-center rounded-md border border-white/15 bg-white/5 px-2.5 text-xs font-medium text-parchment-200 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-300 focus-visible:ring-offset-2 focus-visible:ring-offset-walnut-950">
+                Book index
+            </button>
             <div id="result-count" class="hidden text-xs text-parchment-200/60 sm:block"></div>
         </div>
     </header>
@@ -94,20 +99,21 @@
 
     {{-- Search / filter --}}
     <div id="catalog-search-wrap" class="fixed left-1/2 top-16 z-20 w-[min(520px,92vw)] -translate-x-1/2">
+        <label for="catalog-search" class="sr-only">Search the catalog</label>
         <input id="catalog-search" type="search" placeholder="Search title, author, ISBN or category&hellip;"
-            autocomplete="off" value="{{ request('q') }}"
-            class="w-full rounded-full border border-white/15 bg-walnut-900/80 px-4 py-2 text-sm text-parchment-100 placeholder-walnut-300 backdrop-blur transition focus:outline-none focus:ring-2 focus:ring-brass-500/60">
+            autocomplete="off" spellcheck="false" enterkeyhint="search" value="{{ request('q') }}"
+            class="w-full rounded-full border border-white/15 bg-walnut-900/80 px-4 py-2 text-sm text-parchment-100 placeholder-walnut-300 backdrop-blur transition focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-300 focus-visible:ring-offset-2 focus-visible:ring-offset-walnut-950">
     </div>
 
     {{-- Hover tooltip --}}
     <div id="book-tooltip" class="pointer-events-none fixed z-40 hidden w-60 rounded-lg border border-white/10 bg-walnut-900/95 px-3 py-2 shadow-warm-lg"></div>
 
     {{-- Detail side panel --}}
-    <aside id="detail-panel" class="fixed right-0 top-0 z-50 h-full w-80 max-w-full translate-x-full overflow-y-auto border-l border-white/10 bg-walnut-900/95 p-6 backdrop-blur transition-transform duration-300 ease-out">
+    <aside id="detail-panel" aria-labelledby="detail-title" class="fixed right-0 top-0 z-50 h-full w-80 max-w-full translate-x-full overflow-y-auto border-l border-white/10 bg-walnut-900/95 p-6 backdrop-blur transition-transform duration-300 ease-out">
         <div class="mb-4 flex items-start justify-between gap-3">
             <span id="detail-badge" class="rounded-full px-2.5 py-1 text-xs font-semibold"></span>
-            <button id="detail-close" type="button" aria-label="Close details"
-                class="text-xl leading-none text-parchment-200/60 transition hover:text-parchment-50">&times;</button>
+            <button id="detail-close" type="button" aria-label="Close details" autofocus
+                class="inline-flex h-11 w-11 items-center justify-center rounded-md text-xl leading-none text-parchment-200/60 transition hover:text-parchment-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-300 focus-visible:ring-offset-2 focus-visible:ring-offset-walnut-900">&times;</button>
         </div>
         <h2 id="detail-title" class="mb-1 font-serif text-lg font-semibold tracking-tight text-parchment-50"></h2>
         <p id="detail-author" class="text-sm text-parchment-200/70"></p>
@@ -181,11 +187,9 @@
     {{-- Control hints --}}
     <div id="catalog-hints" class="pointer-events-none fixed left-1/2 z-20 -translate-x-1/2"
         style="bottom: calc(1rem + env(safe-area-inset-bottom));">
-        <div class="hidden whitespace-nowrap rounded-full border border-white/10 bg-walnut-950/70 px-4 py-2 text-xs text-parchment-200/60 backdrop-blur sm:block">
-            Drag to orbit &middot; Scroll to zoom &middot; Click a book for details
-        </div>
-        <div class="whitespace-nowrap rounded-full border border-white/10 bg-walnut-950/70 px-4 py-2 text-xs text-parchment-200/60 backdrop-blur sm:hidden">
-            Swipe along the shelves &middot; Tap a book for details
+        <div class="rounded-full border border-white/10 bg-walnut-950/70 px-4 py-2 text-center text-xs text-parchment-200/70 backdrop-blur">
+            <span class="hidden sm:inline">Drag to orbit. Scroll to zoom. Click a book for details.</span>
+            <span class="sm:hidden">Swipe along the shelves. Tap a book for details.</span>
         </div>
     </div>
 
@@ -204,6 +208,51 @@
 
     {{-- Progressive-enhancement fallback: a plain, always-readable list of the
          collection. Visible while three.js boots; kept if WebGL is unavailable. --}}
+    <section id="catalog-index" class="fixed inset-0 z-[45] hidden overflow-y-auto bg-walnut-950/98 px-4 pb-24 pt-24 sm:px-6"
+        role="region" aria-labelledby="catalog-index-title">
+        <div class="mx-auto max-w-5xl">
+            <div class="mb-5 flex items-center justify-between gap-3">
+                <h2 id="catalog-index-title" class="font-serif text-xl font-semibold text-parchment-50">Book index</h2>
+                <button id="catalog-index-close" type="button" aria-label="Close book index"
+                    class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-white/15 text-xl text-parchment-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-300 focus-visible:ring-offset-2 focus-visible:ring-offset-walnut-950">&times;</button>
+            </div>
+            <label for="catalog-index-search" class="text-sm font-medium text-parchment-200">Search this index</label>
+            <input id="catalog-index-search" type="search" enterkeyhint="search" spellcheck="false"
+                value="{{ request('q') }}" placeholder="Title, author, ISBN or category"
+                class="mt-2 w-full rounded-lg border border-white/15 bg-walnut-900 px-3 py-2 text-sm text-parchment-100 placeholder-walnut-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-300">
+            <div class="mt-4 overflow-x-auto rounded-lg border border-white/10">
+                <table class="min-w-full divide-y divide-white/10 text-sm">
+                    <caption class="sr-only">Accessible book index for the 3D catalog</caption>
+                    <thead class="bg-white/5 text-left text-xs text-parchment-200/70">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">Title</th>
+                            <th scope="col" class="px-4 py-3">Author</th>
+                            <th scope="col" class="px-4 py-3">Category</th>
+                            <th scope="col" class="px-4 py-3">Availability</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5 bg-walnut-900/40">
+                        @foreach ($books as $book)
+                            <tr data-index-row data-index-text="{{ strtolower($book['title'].' '.$book['author'].' '.($book['isbn'] ?: '').' '.$book['category']) }}">
+                                <td class="px-4 py-3 font-medium text-parchment-100">
+                                    {{ $book['title'] }}
+                                    @if ($book['readUrl'])
+                                        <a href="{{ $book['readUrl'] }}" class="ml-2 text-xs text-brass-300 underline underline-offset-2">Read online</a>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3 text-parchment-200/70">{{ $book['author'] }}</td>
+                                <td class="px-4 py-3 text-parchment-200/70">{{ $book['category'] }}</td>
+                                <td class="px-4 py-3 text-parchment-200/70">
+                                    {{ ($book['availableForReservation'] ?? $book['availableCopies']) }} of {{ $book['copies'] }} available
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
     <main id="fallback-list" class="relative z-10 h-full overflow-y-auto transition-opacity duration-500">
         <div class="mx-auto max-w-5xl px-4 pb-24 pt-32 sm:px-6">
             <h1 class="mb-2 font-serif text-2xl font-semibold tracking-tight text-parchment-50">3D Library Catalog</h1>
@@ -217,9 +266,10 @@
             <div id="webgl-note"
                 class="mb-6 hidden rounded-lg border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm leading-relaxed text-amber-100"></div>
 
-            <div class="overflow-x-auto rounded-lg border border-white/10">
+            <div class="overflow-x-auto rounded-lg border border-white/10" tabindex="0" role="region" aria-label="Fallback catalog table">
                 <table class="min-w-full divide-y divide-white/10 text-sm">
-                    <thead class="bg-white/5 text-left text-xs uppercase tracking-wider text-parchment-200/60">
+                    <caption class="sr-only">Library catalog fallback table</caption>
+                    <thead class="bg-white/5 text-left text-xs tracking-wide text-parchment-200/70">
                         <tr>
                             <th class="px-4 py-3">Title</th>
                             <th class="px-4 py-3">Author</th>

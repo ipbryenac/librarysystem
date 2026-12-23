@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "targets": [
+    "resources/views/reader/show.blade.php",
+    "resources/js/reader.js",
+    "resources/css/reader.css",
+    "tests/Feature/ModernWebAccessibilityTest.php"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "resources/views/reader/show.blade.php",
+      "file": "resources/views/reader/show.blade.php",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.bunny.net",
+      "line": 10,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700|playfair-display:500,600,700",
+      "line": 11,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-chapter",
+      "line": 39,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-smaller",
+      "line": 42,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-larger",
+      "line": 43,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-book",
+      "line": 49,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-viewport",
+      "line": 59,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-flow",
+      "line": 60,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-keyboard-help",
+      "line": 62,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-prev",
+      "line": 69,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-progress",
+      "line": 76,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-next",
+      "line": 78,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "candle",
+      "line": 87,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "candle-hint",
+      "line": 94,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-loading",
+      "line": 117,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-error",
+      "line": 124,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-error-title",
+      "line": 126,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-error-message",
+      "line": 127,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-retry",
+      "line": 131,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "id",
+      "value": "reader-data",
+      "line": 150,
+      "file": "resources/views/reader/show.blade.php"
+    },
+    {
+      "kind": "file",
+      "value": "resources/js/reader.js",
+      "file": "resources/js/reader.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "resources/css/reader.css",
+      "file": "resources/css/reader.css",
+      "line": 1
+    }
+  ]
+}

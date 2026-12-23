@@ -184,8 +184,8 @@ function makeFeatherGeometry() {
     const position = geometry.attributes.position;
 
     for (let i = 0; i < position.count; i++) {
-        const u = position.getX(i) + 0.5;
-        const v = position.getY(i) / height + 0.5;
+        const u = Math.min(1, Math.max(0, position.getX(i) + 0.5));
+        const v = Math.min(1, Math.max(0, position.getY(i) / height + 0.5));
         const side = u - 0.5;
 
         const envelope = Math.max(Math.pow(Math.sin(Math.PI * Math.pow(v, 0.78)), 0.85), 0.015);
